@@ -12,6 +12,12 @@
 
 ## 界面预览
 
+### Fate/Samurai Remnant 风格（盈月夜墨深色 / 江户和纸浅色）
+
+| 盈月夜墨 · 自动战斗 | 江户和纸 · 自动战斗 |
+| :---: | :---: |
+| ![Samurai Remnant 深色主题](docs/screenshots/samurai-dark.png) | ![Samurai Remnant 浅色主题](docs/screenshots/samurai-light.png) |
+
 ### Fate/EXTRA Record 风格（深色 / 银白月昼浅色）
 
 | 深色主题 · 自动战斗 | 浅色主题 · 自动战斗 |
@@ -47,7 +53,7 @@
 
 ### 4. 配置兼容与原生桌面体验
 - 支持导入 BBchannel `scripts_settings.json` / `settings/*.json`（含御主礼装自动映射）以及 BB 原生方案 JSON；设置与最近方案自动持久化保存。
-- 支持 **Fate/EXTRA Record** 与 **微拟物经典** 两套界面风格、浅色 / 深色 / 跟随系统即时切换、系统托盘最小化、单实例锁、任务完成/异常系统通知，以及带日期时间戳的倒序运行日志。
+- 支持 **Fate/EXTRA Record**、**Fate/Samurai Remnant** 与 **微拟物经典** 三套界面风格、浅色 / 深色 / 跟随系统即时切换、系统托盘最小化、单实例锁、任务完成/异常系统通知，以及带日期时间戳的倒序运行日志。
 
 ---
 
