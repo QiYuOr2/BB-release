@@ -147,11 +147,11 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
 
           <!-- BB 完整主界面 Web 复刻 -->
           <div class="hero-preview-wrap">
+            <div class="preview-notice">
+              <span class="preview-badge">DEMO</span>
+              <span>网页交互预览，与 Windows 实机客户端界面及交互细节存在差异</span>
+            </div>
             <BBWindowPreview :latest-version="latestVersion" />
-            <p class="preview-caption">
-              界面可直接点击体验：切换顶栏标签、编排技能与宝具、点 M3 换人、导入 Chaldea
-              编队，或在「设置」中切换三套主题。
-            </p>
           </div>
         </div>
       </section>
