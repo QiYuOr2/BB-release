@@ -11,11 +11,12 @@ import {
   Terminal,
 } from 'kubai-icons-vue/line';
 import BBWindowPreview from './components/BBWindowPreview.vue';
+import CapabilityVisuals from './components/CapabilityVisuals.vue';
 import { useTheme } from './composables/useTheme';
 import { useReleases } from './composables/useReleases';
 import { BB_THEMES, type ThemeStyleId } from './data/themes';
 import { CAPABILITIES, CHANNELS, FAQS } from './data/siteContent';
-import { GITHUB_RELEASES_URL, INSTALL_PS1_CMD, type ReleaseSeries } from './data/releases';
+import { GITHUB_RELEASES_URL, INSTALL_PS1_CMD } from './data/releases';
 
 const { styleId, colorMode, setStyle, toggleMode } = useTheme();
 const { releases, latestVersion, latestInstallerUrl, latestInstallerName, latestInstallerSizeMB } =
@@ -39,18 +40,17 @@ async function copyInstallCmd() {
   }
 }
 
-// Releases filter + collapse
-const releaseFilter = ref<ReleaseSeries>('all');
 const showAllReleases = ref(false);
-
-const filteredReleases = computed(() => {
-  if (releaseFilter.value === 'all') return releases.value;
-  return releases.value.filter((r) => r.series === releaseFilter.value);
-});
-
 const visibleReleases = computed(() =>
-  showAllReleases.value ? filteredReleases.value : filteredReleases.value.slice(0, 5),
+  showAllReleases.value ? releases.value : releases.value.slice(0, 5),
 );
+
+function capVisualKind(index: string): 'chaldea' | 'branch' | 'verify' | 'migrate' {
+  if (index === '01') return 'chaldea';
+  if (index === '02') return 'branch';
+  if (index === '03') return 'verify';
+  return 'migrate';
+}
 
 // FAQ accordion
 const openFaq = ref<string>('01');
@@ -179,6 +179,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
                 <h3 class="cap-title">{{ cap.title }}</h3>
               </div>
               <p class="cap-lead">{{ cap.lead }}</p>
+              <CapabilityVisuals :kind="capVisualKind(cap.index)" />
               <ul class="cap-list">
                 <li v-for="(b, bi) in cap.bullets" :key="bi">{{ b }}</li>
               </ul>
@@ -203,10 +204,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
                 </thead>
                 <tbody>
                   <tr v-for="ch in CHANNELS" :key="ch.name">
-                    <td class="ch-name">
-                      <span>{{ ch.name }}</span>
-                      <span class="ch-badge">{{ ch.badge }}</span>
-                    </td>
+                    <td class="ch-name">{{ ch.name }}</td>
                     <td><code>{{ ch.capture }}</code></td>
                     <td><code>{{ ch.input }}</code></td>
                     <td>{{ ch.autoRestart }}</td>
@@ -222,26 +220,9 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
       <!-- 更新记录 -->
       <section id="releases" class="section">
         <div class="container">
-          <div class="section-head row">
-            <div>
-              <h2 class="section-title">更新记录</h2>
-              <p class="section-sub">自动同步 GitHub Releases，客户端内支持增量原地升级。</p>
-            </div>
-            <div class="filter-pills" role="group" aria-label="版本筛选">
-              <button
-                v-for="s in ['all', 'v0.3', 'v0.2', 'v0.1'] as ReleaseSeries[]"
-                :key="s"
-                type="button"
-                class="filter-pill"
-                :class="{ active: releaseFilter === s }"
-                @click="
-                  releaseFilter = s;
-                  showAllReleases = false;
-                "
-              >
-                {{ s === 'all' ? '全部' : s }}
-              </button>
-            </div>
+          <div class="section-head">
+            <h2 class="section-title">更新记录</h2>
+            <p class="section-sub">自动同步 GitHub Releases，客户端内支持原地升级。</p>
           </div>
 
           <div class="release-list">
@@ -256,7 +237,6 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
                   {{ rel.tag }}
                 </a>
                 <time class="release-date">{{ rel.date }}</time>
-                <span v-if="rel.hasDelta" class="release-delta">增量包</span>
               </div>
               <div class="release-body">
                 <h3 class="release-headline">{{ rel.headline }}</h3>
@@ -267,13 +247,13 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
             </article>
           </div>
 
-          <div v-if="filteredReleases.length > 5" class="release-more">
+          <div v-if="releases.length > 5" class="release-more">
             <button
               type="button"
               class="btn-secondary btn-sm"
               @click="showAllReleases = !showAllReleases"
             >
-              {{ showAllReleases ? '收起早期版本' : `展开全部 ${filteredReleases.length} 个版本` }}
+              {{ showAllReleases ? '收起早期版本' : `展开全部 ${releases.length} 个版本` }}
             </button>
           </div>
         </div>
