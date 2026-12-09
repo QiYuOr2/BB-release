@@ -1965,15 +1965,30 @@ code {
   transform: rotate(180deg);
 }
 
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.faq-item.open .faq-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
 .faq-answer {
-  padding: 0 0 16px;
+  overflow: hidden;
   font-size: 13.5px;
   color: var(--text-secondary);
-  max-width: 780px;
+  padding-right: 28px;
 }
 
 .faq-answer p {
   margin: 0;
+  padding: 0 0 16px;
 }
 
 /* 极简页脚 */
