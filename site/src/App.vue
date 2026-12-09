@@ -149,7 +149,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
           <div class="hero-preview-wrap">
             <div class="preview-notice">
               <span class="preview-badge">DEMO</span>
-              <span>网页交互预览，与 Windows 实机客户端界面及交互细节存在差异</span>
+              <span>网页交互预览，与实机界面细节存在差异</span>
             </div>
             <BBWindowPreview :latest-version="latestVersion" />
           </div>
