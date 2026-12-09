@@ -12,19 +12,16 @@ import {
 } from 'kubai-icons-vue/line';
 import BBWindowPreview from './components/BBWindowPreview.vue';
 import { useTheme } from './composables/useTheme';
+import { useReleases } from './composables/useReleases';
 import { BB_THEMES, type ThemeStyleId } from './data/themes';
 import { CAPABILITIES, CHANNELS, FAQS } from './data/siteContent';
-import {
-  GITHUB_RELEASES_URL,
-  INSTALL_PS1_CMD,
-  LATEST_INSTALLER_URL,
-  LATEST_VERSION,
-  RELEASES,
-  type ReleaseSeries,
-} from './data/releases';
+import { GITHUB_RELEASES_URL, INSTALL_PS1_CMD, type ReleaseSeries } from './data/releases';
 
 const { styleId, colorMode, setStyle, toggleMode } = useTheme();
-const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
+const { releases, latestVersion, latestInstallerUrl, latestInstallerName, latestInstallerSizeMB } =
+  useReleases();
+
+const rootAsset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
 
 const copied = ref(false);
 let copyTimer: ReturnType<typeof setTimeout> | undefined;
@@ -47,8 +44,8 @@ const releaseFilter = ref<ReleaseSeries>('all');
 const showAllReleases = ref(false);
 
 const filteredReleases = computed(() => {
-  if (releaseFilter.value === 'all') return RELEASES;
-  return RELEASES.filter((r) => r.series === releaseFilter.value);
+  if (releaseFilter.value === 'all') return releases.value;
+  return releases.value.filter((r) => r.series === releaseFilter.value);
 });
 
 const visibleReleases = computed(() =>
@@ -72,9 +69,9 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
     <header class="site-header">
       <div class="container header-inner">
         <a href="#top" class="brand-link">
-          <img :src="asset('assets/logo.svg')" alt="BB" width="22" height="22" />
+          <img :src="rootAsset('logo.svg')" alt="BB" width="22" height="22" />
           <span class="brand-name">BB</span>
-          <span class="brand-ver">{{ LATEST_VERSION }}</span>
+          <span class="brand-ver">{{ latestVersion }}</span>
         </a>
 
         <nav class="site-nav" aria-label="主导航">
@@ -105,7 +102,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
             <Sun v-if="colorMode === 'dark'" :size="15" />
             <Moon v-else :size="15" />
           </button>
-          <a :href="LATEST_INSTALLER_URL" class="btn-primary btn-sm">
+          <a :href="latestInstallerUrl" class="btn-primary btn-sm">
             <Download :size="14" />
             <span>下载</span>
           </a>
@@ -125,9 +122,9 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
             </p>
 
             <div class="hero-cta-row">
-              <a :href="LATEST_INSTALLER_URL" class="btn-primary">
+              <a :href="latestInstallerUrl" class="btn-primary">
                 <Download :size="15" />
-                <span>下载安装包 {{ LATEST_VERSION }}</span>
+                <span>下载安装包 {{ latestVersion }}</span>
               </a>
               <a
                 :href="GITHUB_RELEASES_URL"
@@ -151,13 +148,14 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
             </div>
 
             <p class="hero-meta">
-              Windows 10/11 (x64) · bb-setup-0.3.10-amd64.exe (11.5 MB) · 兼容 BBchannel 配置
+              Windows 10/11 (x64) · {{ latestInstallerName }} ({{ latestInstallerSizeMB }}) · 兼容
+              BBchannel 配置
             </p>
           </div>
 
-          <!-- BB 完整主界面 Web 复刻（替代静态截图） -->
+          <!-- BB 完整主界面 Web 复刻 -->
           <div class="hero-preview-wrap">
-            <BBWindowPreview />
+            <BBWindowPreview :latest-version="latestVersion" />
             <p class="preview-caption">
               界面可直接点击体验：切换顶栏标签、编排技能与宝具、点 M3 换人、导入 Chaldea
               编队，或在「设置」中切换三套主题。
@@ -227,7 +225,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
           <div class="section-head row">
             <div>
               <h2 class="section-title">更新记录</h2>
-              <p class="section-sub">客户端内支持 400–650 KB 增量原地升级。</p>
+              <p class="section-sub">自动同步 GitHub Releases，客户端内支持增量原地升级。</p>
             </div>
             <div class="filter-pills" role="group" aria-label="版本筛选">
               <button
@@ -317,7 +315,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="footer-left">
-          <img :src="asset('assets/logo.svg')" alt="BB" width="16" height="16" />
+          <img :src="rootAsset('logo.svg')" alt="BB" width="16" height="16" />
           <span>BB · © 2026 QiYuOr2</span>
         </div>
         <div class="footer-links">
