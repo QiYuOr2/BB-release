@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build": "vp build && vp build --ssr src/entry-server.ts --outDir dist-ssr && node scripts/prerender.mjs",
+    "build": "node scripts/sync-releases.mjs && vp build && vp build --ssr src/entry-server.ts --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vp preview",
     "check": "vp check",
     "typecheck": "vue-tsc --noEmit",
