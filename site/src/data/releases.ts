@@ -6,25 +6,42 @@ export interface ReleaseEntry {
   series: Exclude<ReleaseSeries, 'all'>;
   headline: string;
   installerName: string;
+  installerUrl: string;
   installerSizeMB: string;
   hasDelta: boolean;
   highlights: string[];
 }
 
-export const LATEST_VERSION = 'v0.3.10';
 export const REPO_SLUG = 'QiYuOr2/BB-release';
 export const GITHUB_RELEASES_URL = `https://github.com/${REPO_SLUG}/releases`;
 export const LATEST_RELEASE_URL = `https://github.com/${REPO_SLUG}/releases/latest`;
-export const LATEST_INSTALLER_URL = `https://github.com/${REPO_SLUG}/releases/download/${LATEST_VERSION}/bb-setup-0.3.10-amd64.exe`;
 export const INSTALL_PS1_CMD = `irm https://github.com/${REPO_SLUG}/releases/latest/download/install.ps1 | iex`;
 
-export const RELEASES: ReleaseEntry[] = [
+const dlUrl = (tag: string, file: string) =>
+  `https://github.com/${REPO_SLUG}/releases/download/${tag}/${file}`;
+
+export const FALLBACK_RELEASES: ReleaseEntry[] = [
+  {
+    tag: 'v0.3.11',
+    date: '2026-12-09',
+    series: 'v0.3',
+    headline: '顶栏 Tab 零重建切换、离屏图层缓存与日志虚拟列表',
+    installerName: 'bb-setup-0.3.11-amd64.exe',
+    installerUrl: dlUrl('v0.3.11', 'bb-setup-0.3.11-amd64.exe'),
+    installerSizeMB: '11.9 MB',
+    hasDelta: true,
+    highlights: [
+      '4 个主页面改为首次访问懒挂载 + Hidden 保活，切换改用离屏图层缓存与 150ms ±12px 平滑微位移淡入。',
+      '修复 TopNavTabsReactive 指示条重绘订阅并消除顶栏重排；运行日志列表接入 ui.List 虚拟化渲染，「关于 BB」更新状态独立局部刷新。',
+    ],
+  },
   {
     tag: 'v0.3.10',
     date: '2026-12-09',
     series: 'v0.3',
     headline: 'GPU 片段着色器圆形扩散切换与持久化顶栏导航',
     installerName: 'bb-setup-0.3.10-amd64.exe',
+    installerUrl: dlUrl('v0.3.10', 'bb-setup-0.3.10-amd64.exe'),
     installerSizeMB: '11.5 MB',
     hasDelta: true,
     highlights: [
@@ -38,6 +55,7 @@ export const RELEASES: ReleaseEntry[] = [
     series: 'v0.3',
     headline: '主题切换圆形扩散过渡动效',
     installerName: 'bb-setup-0.3.9-amd64.exe',
+    installerUrl: dlUrl('v0.3.9', 'bb-setup-0.3.9-amd64.exe'),
     installerSizeMB: '11.5 MB',
     hasDelta: true,
     highlights: [
@@ -50,6 +68,7 @@ export const RELEASES: ReleaseEntry[] = [
     series: 'v0.3',
     headline: '进本前编队校验稳态等待与失败截图排障',
     installerName: 'bb-setup-0.3.8-amd64.exe',
+    installerUrl: dlUrl('v0.3.8', 'bb-setup-0.3.8-amd64.exe'),
     installerSizeMB: '11.5 MB',
     hasDelta: true,
     highlights: [
@@ -62,6 +81,7 @@ export const RELEASES: ReleaseEntry[] = [
     series: 'v0.3',
     headline: 'EXTRA Record 宝具金高亮与方向性页面过渡',
     installerName: 'bb-setup-0.3.7-amd64.exe',
+    installerUrl: dlUrl('v0.3.7', 'bb-setup-0.3.7-amd64.exe'),
     installerSizeMB: '11.5 MB',
     hasDelta: true,
     highlights: [
@@ -74,6 +94,7 @@ export const RELEASES: ReleaseEntry[] = [
     series: 'v0.3',
     headline: '编队校验诊断日志与 276/286px 双宽校准',
     installerName: 'bb-setup-0.3.6-amd64.exe',
+    installerUrl: dlUrl('v0.3.6', 'bb-setup-0.3.6-amd64.exe'),
     installerSizeMB: '11.5 MB',
     hasDelta: true,
     highlights: [
@@ -86,6 +107,7 @@ export const RELEASES: ReleaseEntry[] = [
     series: 'v0.3',
     headline: '1–4 破立绘预缓存与清自由本断点续扫',
     installerName: 'bb-setup-0.3.5-amd64.exe',
+    installerUrl: dlUrl('v0.3.5', 'bb-setup-0.3.5-amd64.exe'),
     installerSizeMB: '11.5 MB',
     hasDelta: true,
     highlights: [
@@ -98,6 +120,7 @@ export const RELEASES: ReleaseEntry[] = [
     series: 'v0.3',
     headline: '清自由本通用 2D 地图刚体聚类边界判定',
     installerName: 'bb-setup-0.3.4-amd64.exe',
+    installerUrl: dlUrl('v0.3.4', 'bb-setup-0.3.4-amd64.exe'),
     installerSizeMB: '11.5 MB',
     hasDelta: true,
     highlights: [
@@ -110,6 +133,7 @@ export const RELEASES: ReleaseEntry[] = [
     series: 'v0.3',
     headline: '应用内 Chaldea 编队库、自动编队校验与分支技能',
     installerName: 'bb-setup-0.3.0-amd64.exe',
+    installerUrl: dlUrl('v0.3.0', 'bb-setup-0.3.0-amd64.exe'),
     installerSizeMB: '11.5 MB',
     hasDelta: true,
     highlights: [
@@ -123,6 +147,7 @@ export const RELEASES: ReleaseEntry[] = [
     series: 'v0.2',
     headline: '清自由本模式、助战全流程完善与宝具三同色连携',
     installerName: 'bb-setup-0.2.1-amd64.exe',
+    installerUrl: dlUrl('v0.2.1', 'bb-setup-0.2.1-amd64.exe'),
     installerSizeMB: '11.2 MB',
     hasDelta: true,
     highlights: [
@@ -136,6 +161,7 @@ export const RELEASES: ReleaseEntry[] = [
     series: 'v0.2',
     headline: '三套零荧光纯平主题与 840×640 紧凑布局重构',
     installerName: 'bb-setup-0.2.0-amd64.exe',
+    installerUrl: dlUrl('v0.2.0', 'bb-setup-0.2.0-amd64.exe'),
     installerSizeMB: '11.1 MB',
     hasDelta: true,
     highlights: [
@@ -149,6 +175,7 @@ export const RELEASES: ReleaseEntry[] = [
     series: 'v0.1',
     headline: '统一 6 槽位换人与宝具/技能退场实时站位推演',
     installerName: 'bb-setup-0.1.5-amd64.exe',
+    installerUrl: dlUrl('v0.1.5', 'bb-setup-0.1.5-amd64.exe'),
     installerSizeMB: '11.0 MB',
     hasDelta: true,
     highlights: [
@@ -161,6 +188,7 @@ export const RELEASES: ReleaseEntry[] = [
     series: 'v0.1',
     headline: '常用从者/礼装置顶、内联御主礼装抽屉与 BB 动画指针',
     installerName: 'bb-setup-0.1.4-amd64.exe',
+    installerUrl: dlUrl('v0.1.4', 'bb-setup-0.1.4-amd64.exe'),
     installerSizeMB: '11.0 MB',
     hasDelta: true,
     highlights: [
@@ -173,6 +201,7 @@ export const RELEASES: ReleaseEntry[] = [
     series: 'v0.1',
     headline: '首个公开发布版本：纯 Go 零 CGO 识图与四条独立设备通道',
     installerName: 'bb-setup-0.1.0-amd64.exe',
+    installerUrl: dlUrl('v0.1.0', 'bb-setup-0.1.0-amd64.exe'),
     installerSizeMB: '10.9 MB',
     hasDelta: false,
     highlights: [
@@ -180,3 +209,7 @@ export const RELEASES: ReleaseEntry[] = [
     ],
   },
 ];
+
+export const LATEST_VERSION = FALLBACK_RELEASES[0].tag;
+export const LATEST_INSTALLER_URL = FALLBACK_RELEASES[0].installerUrl;
+export const RELEASES = FALLBACK_RELEASES;

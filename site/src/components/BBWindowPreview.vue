@@ -7,25 +7,31 @@ import {
   Plus,
   X,
   RotateCcw,
-  RotateCw,
   ChevronDown,
   Search,
-  Check,
-  Monitor,
-  Sun,
-  Moon,
+  Terminal,
+  ShieldCheck,
+  ShieldAlert,
+  Info,
+  ArrowUpRight,
 } from 'kubai-icons-vue/line';
 import { useTheme } from '../composables/useTheme';
 import { BB_THEMES, type ThemeStyleId } from '../data/themes';
-import { LATEST_VERSION } from '../data/releases';
+import { GITHUB_RELEASES_URL } from '../data/releases';
 
-const { styleId, colorMode, setStyle, toggleMode } = useTheme();
+const props = defineProps<{
+  latestVersion: string;
+}>();
 
+const { styleId, colorMode, setStyle, setMode } = useTheme();
+
+const rootAsset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
 const asset = (p: string) => `${import.meta.env.BASE_URL}assets/${p}`;
 
 type TopTabId = 'battle' | 'device' | 'logs' | 'settings';
 type CardColor = 'B' | 'A' | 'Q';
 type AppleId = 'gold' | 'silver' | 'blue' | 'copper';
+type DeviceModeKey = 'ld' | 'adb' | 'mumu' | 'win32';
 
 interface ServantSlot {
   id: string;
@@ -70,8 +76,10 @@ const TOP_TABS: { id: TopTabId; label: string }[] = [
 const activeTab = ref<TopTabId>('battle');
 const activeTabIndex = computed(() => TOP_TABS.findIndex((t) => t.id === activeTab.value));
 const isRunning = ref(false);
-const activeChannel = ref('雷电高速接口');
 
+// ============================================================================
+// Tab 1: 自动战斗（对齐 internal/app/battlepage.go）
+// ============================================================================
 const PRESET_TEAMS: {
   id: string;
   name: string;
@@ -283,7 +291,6 @@ const orderChanged = ref(false);
 const showChaldeaModal = ref(false);
 const chaldeaSearch = ref('');
 
-// Farming sidebar controls
 const farmingMode = ref<'loop' | 'freequest'>('loop');
 const targetRuns = ref(30);
 const selectedApples = ref<AppleId[]>(['gold', 'blue']);
@@ -296,7 +303,6 @@ const APPLES: { id: AppleId; label: string; img: string }[] = [
   { id: 'copper', label: '铜', img: 'apple/copper.png' },
 ];
 
-// Turn state (T1 / T2 / T3)
 const turns = ref<TurnData[]>([
   {
     id: 'T1',
@@ -441,7 +447,6 @@ const currentTurn = computed(
   () => turns.value.find((t) => t.id === activeTurnId.value) ?? turns.value[0],
 );
 
-// Effective lineup for current turn (Order Change swaps slot 2 & 4 on T3 or manual toggle)
 const effectiveSlots = computed(() => {
   const arr = slots.value.map((s) => ({ ...s }));
   if (orderChanged.value || activeTurnId.value === 'T3') {
@@ -478,13 +483,7 @@ function addTurn() {
   if (turns.value.length >= 5) return;
   const nextNum = turns.value.length + 1;
   const id = `T${nextNum}`;
-  turns.value.push({
-    id,
-    label: id,
-    npOrder: [1],
-    enemyTarget: 2,
-    actions: [],
-  });
+  turns.value.push({ id, label: id, npOrder: [1], enemyTarget: 2, actions: [] });
   activeTurnId.value = id;
 }
 
@@ -570,63 +569,172 @@ const filteredPresets = computed(() => {
   );
 });
 
-// Device tab data
-const DEVICE_CHANNELS = [
+// ============================================================================
+// Tab 2: 设备连接（1:1 对齐 internal/app/pages.go devicePage）
+// ============================================================================
+const DEVICE_MODES: {
+  key: DeviceModeKey;
+  name: string;
+  restart: boolean;
+  summary: string;
+}[] = [
+  { key: 'ld', name: '雷电高速接口', restart: false, summary: 'ldopengl64.dll + Win32 点击' },
+  { key: 'adb', name: 'ADB 方式', restart: true, summary: '独立 ADB 通道 · 通用模拟器/真机' },
   {
-    name: '雷电高速接口',
-    desc: 'ldopengl64 直抓 + Win32 窗口消息，自动枚举多开实例',
-    status: '已就绪 · 实例 #0 (1280×720)',
-  },
-  {
+    key: 'mumu',
     name: 'MuMu 高速接口',
-    desc: 'nemu IPC 直抓与原生输入，支持卡死自动重启恢复',
-    status: '待连接',
+    restart: true,
+    summary: 'external_renderer_ipc.dll + MuMuManager',
   },
   {
-    name: 'ADB 方式',
-    desc: '通用 adb screencap / shell input，支持自定义端口与重启',
-    status: '待连接',
-  },
-  {
-    name: 'Win32 窗口',
-    desc: 'BitBlt / PrintWindow 兜底采集，不依赖模拟器专用接口',
-    status: '待连接',
+    key: 'win32',
+    name: 'Win32 窗口方式',
+    restart: false,
+    summary: 'BitBlt / PrintWindow + SendMessage',
   },
 ];
 
-// Logs tab data
+const deviceMode = ref<DeviceModeKey>('ld');
+const deviceConnected = ref(true);
+const probeMsg = ref('');
+const ldInstallDir = ref('D:\\leidian\\LDPlayer9');
+const ldInstanceIdx = ref('0');
+const adbExecPath = ref('D:\\platform-tools\\adb.exe');
+const adbSerial = ref('127.0.0.1:5555');
+const mumuInstallDir = ref('D:\\Program Files\\Netease\\MuMuPlayer-12.0');
+const mumuInstanceIdx = ref('0');
+const gamePackage = ref('com.bilibili.fatego');
+const win32Title = ref('雷电模拟器');
+
+const currentDeviceMode = computed(
+  () => DEVICE_MODES.find((m) => m.key === deviceMode.value) ?? DEVICE_MODES[0],
+);
+
+function selectDeviceMode(key: DeviceModeKey) {
+  if (deviceMode.value === key) return;
+  deviceMode.value = key;
+  deviceConnected.value = false;
+  probeMsg.value = '';
+}
+
+function probeDevice(connect: boolean) {
+  if (connect) {
+    deviceConnected.value = true;
+    probeMsg.value = `${currentDeviceMode.value.name} 已建立连接（1280×720）`;
+  } else {
+    probeMsg.value = `检测通过：${currentDeviceMode.value.name} 可正常抓图与输入`;
+  }
+}
+
+// ============================================================================
+// Tab 3: 运行日志（1:1 对齐 internal/app/pages.go logsPage & state.go）
+// ============================================================================
+const CORE_LOG_TAGS = ['全部', '任务', '寻本', '识图', '操作', '策略'];
+const OVERFLOW_LOG_TAGS = ['令咒', '编队', '编排', '配置', '设备', '系统'];
+
 const logFilter = ref('全部');
-const LOG_CATEGORIES = ['全部', '校验', '助战', '战斗', '自由本'];
-const SAMPLE_LOGS = [
+const logOverflowOpen = ref(false);
+const autoScroll = ref(true);
+
+const activeOverflowTag = computed(() =>
+  OVERFLOW_LOG_TAGS.includes(logFilter.value) ? logFilter.value : '',
+);
+
+const overflowCapsuleLabel = computed(() => {
+  if (!activeOverflowTag.value) return `+${OVERFLOW_LOG_TAGS.length}`;
+  const rem = OVERFLOW_LOG_TAGS.length - 1;
+  return `${activeOverflowTag.value} +${rem}`;
+});
+
+interface SampleLog {
+  time: string;
+  tag: string;
+  tone: 'brand' | 'live' | 'gold' | 'cs' | 'target';
+  text: string;
+  count?: number;
+}
+
+const logsData = ref<SampleLog[]>([
   {
     time: '22:14:02',
-    cat: '校验',
-    msg: '队伍确认 350ms 稳态完成，6/6 槽位匹配通过（276px 基准宽）',
+    tag: '设备',
+    tone: 'live',
+    text: '雷电高速接口连接成功（实例 #0，1280×720）',
+  },
+  {
+    time: '22:14:04',
+    tag: '编队',
+    tone: 'brand',
+    text: '进入「队伍确认」350ms 稳态完成，6/6 槽位匹配通过（276px 基准宽）',
   },
   {
     time: '22:14:08',
-    cat: '助战',
-    msg: '职阶切页 → 杀阶，命中「光之高扬斯卡娅」满破午茶',
-    repeat: 3,
+    tag: '识图',
+    tone: 'brand',
+    text: '职阶切页 → 杀阶，命中「光之高扬斯卡娅」满破午茶',
+    count: 3,
   },
-  { time: '22:14:19', cat: '战斗', msg: 'T1 执行完毕：1·摩根宝具 + B·B 三同色连携' },
+  { time: '22:14:19', tag: '操作', tone: 'live', text: 'T1 执行完毕：1·摩根宝具 + B·B 三同色连携' },
   {
     time: '22:14:46',
-    cat: '自由本',
-    msg: '2D 地图 6 锚块刚体聚类：触右边界，自动转入下一行蛇形扫描',
+    tag: '寻本',
+    tone: 'gold',
+    text: '2D 地图 6 锚块刚体聚类：触右边界，自动转入下一行蛇形扫描',
   },
   {
     time: '22:15:11',
-    cat: '校验',
-    msg: '若单槽复检仍异常：自动保存截图至 BB/debug/ 并允许强制开始',
+    tag: '任务',
+    tone: 'brand',
+    text: '第 1/30 次周回完成，耗时 74.2s，准备进入下一轮',
   },
-];
+]);
+
 const visibleLogs = computed(() =>
-  logFilter.value === '全部' ? SAMPLE_LOGS : SAMPLE_LOGS.filter((l) => l.cat === logFilter.value),
+  logFilter.value === '全部'
+    ? logsData.value
+    : logsData.value.filter((l) => l.tag === logFilter.value),
 );
 
-function onSelectTheme(id: ThemeStyleId, ev: MouseEvent) {
+function selectLogFilter(tag: string) {
+  logFilter.value = tag;
+  logOverflowOpen.value = false;
+}
+
+// ============================================================================
+// Tab 4: 设置（1:1 对齐 internal/app/pages.go settingsPage & theme_picker.go）
+// ============================================================================
+const themeModeChoice = ref<'light' | 'dark' | 'system'>(colorMode.value);
+const customCursor = ref(true);
+const minToTray = ref(false);
+const maxBondStop = ref(true);
+const speedupSkill = ref(true);
+const antiBanRandom = ref(true);
+const stuckRestart = ref(false);
+const watchdogTimeout = ref(120);
+const chaldeaMirror = ref<'global' | 'cn'>('global');
+const updateCheckMsg = ref('');
+
+function onSelectThemeStyle(id: ThemeStyleId, ev: MouseEvent) {
   setStyle(id, ev);
+}
+
+function onSelectColorMode(m: 'light' | 'dark' | 'system', ev: MouseEvent) {
+  themeModeChoice.value = m;
+  if (m === 'system') {
+    const prefersDark =
+      typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    setMode(prefersDark ? 'dark' : 'light', ev);
+  } else {
+    setMode(m, ev);
+  }
+}
+
+function stepWatchdog(delta: number) {
+  watchdogTimeout.value = Math.max(30, Math.min(600, watchdogTimeout.value + delta));
+}
+
+function checkUpdateDemo() {
+  updateCheckMsg.value = `已是最新版本 ${props.latestVersion}`;
 }
 </script>
 
@@ -635,15 +743,15 @@ function onSelectTheme(id: ThemeStyleId, ev: MouseEvent) {
     <!-- 44px 自绘主窗口顶栏（对齐 ui/widgets/chrome.go） -->
     <div class="bb-win-topbar">
       <div class="bb-win-brand">
-        <img :src="asset('logo.svg')" alt="BB" class="bb-win-logo" width="20" height="20" />
+        <img :src="rootAsset('logo.svg')" alt="BB" class="bb-win-logo" width="20" height="20" />
         <span class="bb-win-title">BB</span>
-        <span class="bb-win-status">
-          <span class="bb-win-dot" :class="{ running: isRunning }" />
-          {{ isRunning ? '周回运行中' : activeChannel }}
-        </span>
+        <button type="button" class="bb-win-status" @click="activeTab = 'device'">
+          <span class="bb-win-dot" :class="{ off: !deviceConnected, running: isRunning }" />
+          <span>{{ isRunning ? '周回运行中' : currentDeviceMode.name }}</span>
+        </button>
       </div>
 
-      <!-- 持久化顶栏四段导航 + 2px 滑动指示条（TopNavTabsReactive） -->
+      <!-- TopNavTabsReactive 持久化四段导航 + 2px 滑动指示条 -->
       <nav class="bb-win-nav" aria-label="BB 窗口预览标签">
         <button
           v-for="tab in TOP_TABS"
@@ -679,21 +787,21 @@ function onSelectTheme(id: ThemeStyleId, ev: MouseEvent) {
           <Play v-else :size="11" />
           <span>{{ isRunning ? '停止' : '开始' }}</span>
         </button>
+
+        <!-- WindowCaptionButtons: 26x26 + 13x13 kubai-icons-vue/line 矢量图标 -->
         <div class="bb-win-captions" aria-hidden="true">
-          <span>—</span>
-          <span>▢</span>
-          <span>×</span>
+          <span class="bb-cap-btn"><Minus :size="13" /></span>
+          <span class="bb-cap-btn"><Square :size="11" /></span>
+          <span class="bb-cap-btn is-close"><X :size="13" /></span>
         </div>
       </div>
     </div>
 
     <!-- 主内容区 -->
     <div class="bb-win-body">
-      <!-- Tab 1: 自动战斗 -->
+      <!-- ==================== Tab 1: 自动战斗 ==================== -->
       <div v-if="activeTab === 'battle'" class="bb-battle-view">
-        <!-- 上半部分：左 1x6 出战编队 + 右 刷本配置 -->
         <div class="bb-battle-top">
-          <!-- 左：出战编队 -->
           <div class="bb-party-pane">
             <div class="bb-pane-head">
               <div class="bb-pane-head-l">
@@ -752,7 +860,6 @@ function onSelectTheme(id: ThemeStyleId, ev: MouseEvent) {
             </div>
           </div>
 
-          <!-- 右：刷本配置 -->
           <div class="bb-farm-pane">
             <div class="bb-farm-row">
               <span class="bb-farm-label">刷本类型</span>
@@ -826,7 +933,6 @@ function onSelectTheme(id: ThemeStyleId, ev: MouseEvent) {
           </div>
         </div>
 
-        <!-- 下半部分：回合编排 -->
         <div class="bb-turn-pane">
           <div class="bb-turn-head">
             <span class="bb-pane-label">回合编排</span>
@@ -860,7 +966,6 @@ function onSelectTheme(id: ThemeStyleId, ev: MouseEvent) {
           </div>
 
           <div class="bb-turn-body">
-            <!-- 左：前排 3 人技能/宝具 + 后排站位 -->
             <div class="bb-turn-left">
               <div v-for="s in frontline" :key="`${s.id}-${s.slot}`" class="bb-actor-row">
                 <div class="bb-actor-info">
@@ -899,7 +1004,6 @@ function onSelectTheme(id: ThemeStyleId, ev: MouseEvent) {
                 </span>
               </div>
 
-              <!-- 左下：御主礼装 + 指令卡策略 -->
               <div class="bb-master-strip">
                 <div class="bb-master-row">
                   <img :src="asset('master/decisive.png')" alt="决战服" class="bb-master-ico" />
@@ -972,7 +1076,6 @@ function onSelectTheme(id: ThemeStyleId, ev: MouseEvent) {
               </div>
             </div>
 
-            <!-- 右：动作队列 + 令咒背景暗纹 + 宝具/切敌栏 -->
             <div class="bb-turn-right">
               <div class="bb-queue-list">
                 <img :src="spellWatermark" alt="" aria-hidden="true" class="bb-spell-watermark" />
@@ -1033,7 +1136,6 @@ function onSelectTheme(id: ThemeStyleId, ev: MouseEvent) {
             </div>
           </div>
 
-          <!-- 窗口底栏 -->
           <div class="bb-turn-foot">
             <span class="bb-foot-note">
               <RotateCcw :size="12" />
@@ -1095,102 +1197,428 @@ function onSelectTheme(id: ThemeStyleId, ev: MouseEvent) {
         </div>
       </div>
 
-      <!-- Tab 2: 设备连接 -->
-      <div v-else-if="activeTab === 'device'" class="bb-sub-view">
-        <div class="bb-sub-head">
-          <span class="bb-pane-label">设备通道（四通道独立运行，不静默回退）</span>
-          <span class="bb-farm-muted">当前：{{ activeChannel }}</span>
-        </div>
-        <div class="bb-device-grid">
-          <button
-            v-for="ch in DEVICE_CHANNELS"
-            :key="ch.name"
-            type="button"
-            class="bb-device-card"
-            :class="{ active: activeChannel === ch.name }"
-            @click="activeChannel = ch.name"
-          >
-            <div class="bb-device-top">
-              <span class="bb-device-title">
-                <Monitor :size="14" />
-                {{ ch.name }}
-              </span>
-              <Check v-if="activeChannel === ch.name" :size="14" class="bb-device-check" />
-            </div>
-            <p class="bb-device-desc">{{ ch.desc }}</p>
-            <span class="bb-device-stat">
-              {{ activeChannel === ch.name ? '已选定 · 就绪' : ch.status }}
-            </span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Tab 3: 运行日志 -->
-      <div v-else-if="activeTab === 'logs'" class="bb-sub-view">
-        <div class="bb-sub-head">
-          <span class="bb-pane-label">运行日志（12 类标签筛选 · 相邻重复折叠）</span>
-          <div class="bb-log-filters">
+      <!-- ==================== Tab 2: 设备连接（1:1 对齐 pages.go devicePage） ==================== -->
+      <div v-else-if="activeTab === 'device'" class="bb-device-page">
+        <aside class="bb-dev-left">
+          <div class="bb-sec-heading">
+            <span>连接方式</span>
+          </div>
+          <div class="bb-dev-list">
             <button
-              v-for="cat in LOG_CATEGORIES"
-              :key="cat"
+              v-for="m in DEVICE_MODES"
+              :key="m.key"
               type="button"
-              class="bb-mini-btn"
-              :class="{ strong: logFilter === cat }"
-              @click="logFilter = cat"
+              class="bb-mode-row"
+              :class="{ selected: deviceMode === m.key }"
+              @click="selectDeviceMode(m.key)"
             >
-              {{ cat }}
+              <div class="bb-mode-top">
+                <span class="bb-mode-title">
+                  <span class="bb-radio-dot" :class="{ checked: deviceMode === m.key }" />
+                  <span>{{ m.name }}</span>
+                </span>
+                <span class="bb-pill-badge" :class="m.restart ? 'tone-live' : 'tone-gold'">
+                  {{ m.restart ? '可重启' : '不可重启' }}
+                </span>
+              </div>
+              <div class="bb-mode-summary">{{ m.summary }}</div>
             </button>
           </div>
-        </div>
-        <div class="bb-log-list">
-          <div v-for="(item, idx) in visibleLogs" :key="idx" class="bb-log-line">
-            <span class="bb-log-time">{{ item.time }}</span>
-            <span class="bb-log-cat">{{ item.cat }}</span>
-            <span class="bb-log-msg">{{ item.msg }}</span>
-            <span v-if="item.repeat" class="bb-log-rep">× {{ item.repeat }}</span>
+        </aside>
+
+        <div class="bb-dev-right">
+          <div class="bb-dev-main">
+            <div class="bb-sec-heading">
+              <span>{{ currentDeviceMode.name }}</span>
+              <div class="bb-sec-actions">
+                <button type="button" class="bb-mini-btn" @click="probeDevice(false)">
+                  检测连接
+                </button>
+                <button
+                  v-if="deviceConnected"
+                  type="button"
+                  class="bb-mini-btn danger"
+                  @click="
+                    deviceConnected = false;
+                    probeMsg = '';
+                  "
+                >
+                  断开连接
+                </button>
+                <button v-else type="button" class="bb-mini-btn primary" @click="probeDevice(true)">
+                  连接
+                </button>
+              </div>
+            </div>
+
+            <div v-if="probeMsg" class="bb-probe-banner">
+              <span class="bb-pill-badge tone-live">连接正常</span>
+              <span>{{ probeMsg }}</span>
+            </div>
+
+            <template v-if="deviceMode === 'ld'">
+              <div class="bb-field-row">
+                <span class="bb-field-label">雷电安装目录</span>
+                <div class="bb-field-ctrl">
+                  <input v-model="ldInstallDir" type="text" class="bb-input w-240" />
+                  <button type="button" class="bb-mini-btn">浏览</button>
+                </div>
+              </div>
+              <div class="bb-field-row">
+                <span class="bb-field-label">多开实例序号</span>
+                <input v-model="ldInstanceIdx" type="text" class="bb-input w-76" />
+              </div>
+              <div class="bb-field-row">
+                <span class="bb-field-label muted">截图后端</span>
+                <span class="bb-readonly-pill">ldopengl64.dll (vtable #1)</span>
+              </div>
+              <div class="bb-field-row">
+                <span class="bb-field-label muted">操作后端</span>
+                <span class="bb-readonly-pill">Win32 SendMessage (BndWnd)</span>
+              </div>
+            </template>
+
+            <template v-else-if="deviceMode === 'adb'">
+              <div class="bb-field-row">
+                <span class="bb-field-label">ADB 可执行路径</span>
+                <div class="bb-field-ctrl">
+                  <input v-model="adbExecPath" type="text" class="bb-input w-240" />
+                  <button type="button" class="bb-mini-btn">浏览</button>
+                </div>
+              </div>
+              <div class="bb-field-row">
+                <span class="bb-field-label">设备地址 / 端口</span>
+                <input v-model="adbSerial" type="text" class="bb-input w-200" />
+              </div>
+              <div class="bb-field-row">
+                <span class="bb-field-label">FGO 游戏包名</span>
+                <input v-model="gamePackage" type="text" class="bb-input w-200" />
+              </div>
+              <div class="bb-field-row">
+                <span class="bb-field-label muted">截图与操作后端</span>
+                <span class="bb-readonly-pill">adb screencap / shell input</span>
+              </div>
+            </template>
+
+            <template v-else-if="deviceMode === 'mumu'">
+              <div class="bb-field-row">
+                <span class="bb-field-label">MuMu 安装目录</span>
+                <div class="bb-field-ctrl">
+                  <input v-model="mumuInstallDir" type="text" class="bb-input w-240" />
+                  <button type="button" class="bb-mini-btn">浏览</button>
+                </div>
+              </div>
+              <div class="bb-field-row">
+                <span class="bb-field-label">多开序号 (index)</span>
+                <input v-model="mumuInstanceIdx" type="text" class="bb-input w-76" />
+              </div>
+              <div class="bb-field-row">
+                <span class="bb-field-label">FGO 游戏包名</span>
+                <input v-model="gamePackage" type="text" class="bb-input w-200" />
+              </div>
+              <div class="bb-field-row">
+                <span class="bb-field-label muted">高速接口与重启</span>
+                <span class="bb-readonly-pill">nemu_* IPC + MuMuManager</span>
+              </div>
+            </template>
+
+            <template v-else>
+              <div class="bb-field-row">
+                <span class="bb-field-label">目标窗口标题</span>
+                <input v-model="win32Title" type="text" class="bb-input w-200" />
+              </div>
+              <div class="bb-field-row">
+                <span class="bb-field-label muted">窗口句柄 (hwnd)</span>
+                <span class="bb-readonly-pill">连接后自动定位</span>
+              </div>
+              <div class="bb-field-row">
+                <span class="bb-field-label muted">抓图与输入</span>
+                <span class="bb-readonly-pill">PrintWindow + WM_LBUTTONDOWN</span>
+              </div>
+            </template>
+          </div>
+
+          <div class="bb-dev-bot">
+            <span class="bb-dev-bot-l">
+              <ShieldCheck v-if="currentDeviceMode.restart" :size="15" />
+              <ShieldAlert v-else :size="15" />
+              <span>
+                {{ currentDeviceMode.restart ? '支持重启游戏' : '不支持重启游戏 · 仅报警留证' }}
+              </span>
+            </span>
+            <span class="bb-pill-badge" :class="deviceConnected ? 'tone-live' : ''">
+              {{ deviceConnected ? `${currentDeviceMode.name} · 实例 #0` : '不切换通道' }}
+            </span>
           </div>
         </div>
       </div>
 
-      <!-- Tab 4: 设置（实时联动整站与窗口主题） -->
-      <div v-else class="bb-sub-view">
-        <div class="bb-sub-head">
-          <span class="bb-pane-label">外观与主题（点击体验 v0.3.10 400ms 圆形扩散切换）</span>
-          <button type="button" class="bb-mini-btn strong" @click="toggleMode($event)">
-            <Sun v-if="colorMode === 'dark'" :size="12" />
-            <Moon v-else :size="12" />
-            <span>{{ colorMode === 'dark' ? '切换浅色' : '切换深色' }}</span>
-          </button>
-        </div>
-        <div class="bb-theme-grid">
-          <button
-            v-for="t in BB_THEMES"
-            :key="t.id"
-            type="button"
-            class="bb-theme-card"
-            :class="{ active: styleId === t.id }"
-            @click="onSelectTheme(t.id, $event)"
-          >
-            <div class="bb-theme-top">
-              <strong>{{ t.name }}</strong>
-              <span class="bb-theme-badge">{{ styleId === t.id ? '使用中' : t.subtitle }}</span>
+      <!-- ==================== Tab 3: 运行日志（1:1 对齐 pages.go logsPage） ==================== -->
+      <div v-else-if="activeTab === 'logs'" class="bb-logs-page">
+        <div class="bb-logs-header">
+          <div class="bb-logs-left">
+            <Terminal :size="15" />
+            <span class="bb-pane-label">运行日志</span>
+            <button
+              v-for="tag in CORE_LOG_TAGS"
+              :key="tag"
+              type="button"
+              class="bb-chip-btn"
+              :class="{ active: logFilter === tag }"
+              @click="selectLogFilter(tag)"
+            >
+              {{ tag }}
+            </button>
+
+            <div class="bb-log-overflow-wrap">
+              <button
+                type="button"
+                class="bb-overflow-pill"
+                :class="{ active: Boolean(activeOverflowTag) || logOverflowOpen }"
+                @click="logOverflowOpen = !logOverflowOpen"
+              >
+                {{ overflowCapsuleLabel }}
+              </button>
+              <div v-if="logOverflowOpen" class="bb-overflow-pop">
+                <div class="bb-overflow-title">更多日志分类</div>
+                <div class="bb-overflow-row">
+                  <button
+                    v-for="ot in OVERFLOW_LOG_TAGS"
+                    :key="ot"
+                    type="button"
+                    class="bb-chip-btn"
+                    :class="{ active: logFilter === ot }"
+                    @click="selectLogFilter(ot)"
+                  >
+                    {{ ot }}
+                  </button>
+                </div>
+              </div>
             </div>
-            <p class="bb-theme-desc">{{ t.description }}</p>
-            <div class="bb-theme-swatches">
-              <span
-                v-for="(hex, hi) in colorMode === 'dark' ? t.swatchesDark : t.swatchesLight"
-                :key="hi"
-                class="bb-swatch"
-                :style="{ background: hex }"
-              />
-            </div>
-          </button>
+          </div>
+
+          <div class="bb-logs-right">
+            <label class="bb-led-label">
+              <span>自动滚动</span>
+              <input v-model="autoScroll" type="checkbox" class="sr-only" />
+              <span class="bb-switch sm" :class="{ on: autoScroll }" />
+            </label>
+            <button type="button" class="bb-mini-btn">导出</button>
+            <button type="button" class="bb-mini-btn" @click="logsData = []">清空</button>
+          </div>
         </div>
-        <div class="bb-about-strip">
-          <span>关于 BB · {{ LATEST_VERSION }}</span>
-          <span class="bb-farm-muted">
-            <RotateCw :size="11" /> 支持增量原地自动更新（约 400–650 KB）
-          </span>
+
+        <div class="bb-logs-list">
+          <div v-if="visibleLogs.length === 0" class="bb-logs-empty">暂无匹配的运行日志</div>
+          <div v-for="(l, idx) in visibleLogs" :key="idx" class="bb-log-entry">
+            <span class="bb-log-time">{{ l.time }}</span>
+            <span class="bb-pill-badge" :class="`tone-${l.tone}`">{{ l.tag }}</span>
+            <span class="bb-log-text">{{ l.text }}</span>
+            <span v-if="l.count && l.count > 1" class="bb-pill-badge">× {{ l.count }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== Tab 4: 设置（1:1 对齐 pages.go settingsPage） ==================== -->
+      <div v-else class="bb-settings-page">
+        <!-- 左栏：外观与停止条件 -->
+        <div class="bb-set-left">
+          <div class="bb-sec-heading"><span>外观与停止条件</span></div>
+
+          <div class="bb-style-cards">
+            <button
+              v-for="t in BB_THEMES"
+              :key="t.id"
+              type="button"
+              class="bb-style-card"
+              :class="{ active: styleId === t.id }"
+              @click="onSelectThemeStyle(t.id, $event)"
+            >
+              <div class="bb-style-card-top">
+                <img :src="rootAsset(t.spellAsset)" :alt="t.name" class="bb-style-spell" />
+                <div class="bb-style-swatches">
+                  <span
+                    v-for="(hex, hi) in colorMode === 'dark' ? t.swatchesDark : t.swatchesLight"
+                    :key="hi"
+                    class="bb-sw-dot"
+                    :style="{ background: hex }"
+                  />
+                </div>
+              </div>
+              <div class="bb-style-card-bot">
+                <strong>{{ t.name }}</strong>
+                <span>{{ t.subtitle }}</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="bb-field-row">
+            <span class="bb-field-label">色彩模式</span>
+            <div class="bb-seg-ctrl">
+              <button
+                type="button"
+                class="bb-seg-btn"
+                :class="{ active: themeModeChoice === 'light' }"
+                @click="onSelectColorMode('light', $event)"
+              >
+                浅色
+              </button>
+              <button
+                type="button"
+                class="bb-seg-btn"
+                :class="{ active: themeModeChoice === 'dark' }"
+                @click="onSelectColorMode('dark', $event)"
+              >
+                深色
+              </button>
+              <button
+                type="button"
+                class="bb-seg-btn"
+                :class="{ active: themeModeChoice === 'system' }"
+                @click="onSelectColorMode('system', $event)"
+              >
+                跟随系统
+              </button>
+            </div>
+          </div>
+
+          <div class="bb-field-row">
+            <span class="bb-field-label with-ico">
+              <span>使用 BB 主题鼠标指针</span>
+              <Info :size="13" class="bb-info-ico" />
+            </span>
+            <label class="bb-led-label">
+              <input v-model="customCursor" type="checkbox" class="sr-only" />
+              <span class="bb-switch sm" :class="{ on: customCursor }" />
+            </label>
+          </div>
+
+          <div class="bb-field-row">
+            <span class="bb-field-label">关闭主窗最小化至系统托盘</span>
+            <label class="bb-led-label">
+              <input v-model="minToTray" type="checkbox" class="sr-only" />
+              <span class="bb-switch sm" :class="{ on: minToTray }" />
+            </label>
+          </div>
+
+          <div class="bb-field-row">
+            <span class="bb-field-label">从者满羁绊时自动停止</span>
+            <label class="bb-led-label">
+              <input v-model="maxBondStop" type="checkbox" class="sr-only" />
+              <span class="bb-switch sm" :class="{ on: maxBondStop }" />
+            </label>
+          </div>
+
+          <div class="bb-field-row">
+            <span class="bb-field-label">点击技能后点屏加速动画</span>
+            <label class="bb-led-label">
+              <input v-model="speedupSkill" type="checkbox" class="sr-only" />
+              <span class="bb-switch sm" :class="{ on: speedupSkill }" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 右栏：稳定性与防封 + 独立「关于 BB」 -->
+        <div class="bb-set-right">
+          <div class="bb-set-sec">
+            <div class="bb-sec-heading"><span>稳定性与防封</span></div>
+            <div class="bb-field-row">
+              <span class="bb-field-label">随机点击偏移与延时（防封）</span>
+              <label class="bb-led-label">
+                <input v-model="antiBanRandom" type="checkbox" class="sr-only" />
+                <span class="bb-switch sm" :class="{ on: antiBanRandom }" />
+              </label>
+            </div>
+            <div class="bb-field-row">
+              <span class="bb-field-label">卡死时允许自动重启游戏</span>
+              <label class="bb-led-label">
+                <input v-model="stuckRestart" type="checkbox" class="sr-only" />
+                <span class="bb-switch sm" :class="{ on: stuckRestart }" />
+              </label>
+            </div>
+            <div class="bb-field-row">
+              <span class="bb-field-label">卡死判定超时（秒）</span>
+              <div class="bb-stepper">
+                <button type="button" class="bb-step-btn" @click="stepWatchdog(-15)">
+                  <Minus :size="11" />
+                </button>
+                <span class="bb-step-val">{{ watchdogTimeout }} s</span>
+                <button type="button" class="bb-step-btn" @click="stepWatchdog(15)">
+                  <Plus :size="11" />
+                </button>
+              </div>
+            </div>
+            <div class="bb-field-row">
+              <span class="bb-field-label">Chaldea 编队源</span>
+              <div class="bb-field-ctrl">
+                <div class="bb-seg-ctrl">
+                  <button
+                    type="button"
+                    class="bb-seg-btn"
+                    :class="{ active: chaldeaMirror === 'global' }"
+                    @click="chaldeaMirror = 'global'"
+                  >
+                    全球直连
+                  </button>
+                  <button
+                    type="button"
+                    class="bb-seg-btn"
+                    :class="{ active: chaldeaMirror === 'cn' }"
+                    @click="chaldeaMirror = 'cn'"
+                  >
+                    国内镜像
+                  </button>
+                </div>
+                <button type="button" class="bb-mini-btn">清缓存</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bb-about-sec">
+            <div class="bb-sec-heading"><span>关于 BB</span></div>
+            <div class="bb-about-body">
+              <img :src="spellWatermark" alt="" aria-hidden="true" class="bb-about-watermark" />
+              <div class="bb-about-rows">
+                <div class="bb-field-row">
+                  <span class="bb-pill-badge tone-brand">{{ props.latestVersion }}</span>
+                  <button type="button" class="bb-mini-btn" @click="checkUpdateDemo">
+                    检查更新
+                  </button>
+                </div>
+                <div class="bb-field-row">
+                  <span class="bb-field-label">发布地址</span>
+                  <a
+                    :href="GITHUB_RELEASES_URL"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="bb-ext-link"
+                  >
+                    <span>BB-release</span>
+                    <ArrowUpRight :size="12" />
+                  </a>
+                </div>
+                <div class="bb-field-row">
+                  <span class="bb-field-label">作者主页</span>
+                  <a
+                    href="https://github.com/QiYuOr2"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="bb-ext-link"
+                  >
+                    <span>GitHub · QiYuOr2</span>
+                    <ArrowUpRight :size="12" />
+                  </a>
+                </div>
+                <div v-if="updateCheckMsg" class="bb-update-msg">
+                  <span class="bb-pill-badge tone-live">已是最新</span>
+                  <span>{{ updateCheckMsg }}</span>
+                </div>
+              </div>
+              <div class="bb-disclaimer">
+                免责声明：此软件完全免费，仅作自动化测试与编程交流学习之用，切勿用作商业用途；请在学习完成后自行删除，若有违犯，后果自负。
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
