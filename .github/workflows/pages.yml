@@ -8,6 +8,8 @@ on:
       - 'site/**'
       - 'docs/screenshots/**'
       - '.github/workflows/pages.yml'
+  release:
+    types: [published, edited]
   workflow_dispatch:
 
 permissions:
@@ -49,6 +51,7 @@ jobs:
         env:
           BASE_PATH: /BB-release/
           SITE_URL: https://qiyuor2.github.io/BB-release/
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           . "$HOME/.config/vite-plus/env"
           vp run build

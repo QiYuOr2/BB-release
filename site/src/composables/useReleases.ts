@@ -54,7 +54,7 @@ function mapGitHubRelease(raw: GitHubRelease): ReleaseEntry {
 
   const headline =
     existing?.headline ??
-    (highlights[0] ? highlights[0].split(/[。；;]/)[0].slice(0, 42) : raw.name || raw.tag_name);
+    (highlights[0] ? highlights[0].split(/[：:。；;]/)[0].slice(0, 40) : raw.name || raw.tag_name);
 
   const installerName =
     installer?.name ??
