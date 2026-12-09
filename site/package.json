@@ -12,6 +12,7 @@
     "fmt": "vp fmt"
   },
   "dependencies": {
+    "kubai-icons-vue": "^0.23.1",
     "vue": "^3.5.13"
   },
   "devDependencies": {
