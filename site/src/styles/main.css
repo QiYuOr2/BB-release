@@ -1827,9 +1827,6 @@ code {
 
 .ch-name {
   font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .ch-badge {
@@ -2013,26 +2010,6 @@ code {
  * 响应式适配
  * ========================================================================== */
 @media (max-width: 900px) {
-  .bb-battle-top,
-  .bb-turn-body {
-    grid-template-columns: 1fr;
-  }
-
-  .bb-party-pane,
-  .bb-turn-left {
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .bb-win-nav {
-    width: auto;
-  }
-
-  .bb-win-captions,
-  .bb-win-status {
-    display: none;
-  }
-
   .cap-grid,
   .bb-theme-grid,
   .bb-device-grid {
@@ -2049,10 +2026,6 @@ code {
   .site-nav,
   .style-switcher {
     display: none;
-  }
-
-  .bb-party-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .install-code {
@@ -2699,15 +2672,44 @@ code {
   color: var(--text-muted);
 }
 
-@media (max-width: 900px) {
-  .bb-device-page,
-  .bb-settings-page {
-    grid-template-columns: 1fr;
+/* 各区域沿用 BB 双底色交替区分（白/灰、米黄/灰米黄、蓝白/灰蓝） */
+.section-alt {
+  background: var(--bg-chrome);
+}
+
+.section-alt .table-wrap {
+  background: var(--bg-canvas);
+}
+
+.section-alt .channel-table th {
+  background: var(--bg-subtle);
+}
+
+.cap-head {
+  margin-bottom: 12px;
+}
+
+/* 移动端等比缩放容器：保持 BB 窗口与桌面端 100% 相同布局不变形 */
+.bb-win-stage {
+  width: 100%;
+  overflow: hidden;
+}
+
+.bb-win-shell {
+  width: 100%;
+  min-width: 960px;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 16px;
   }
 
-  .bb-dev-left,
-  .bb-set-left {
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+  .hero-section {
+    padding: 36px 0 44px;
+  }
+
+  .section {
+    padding: 40px 0;
   }
 }
