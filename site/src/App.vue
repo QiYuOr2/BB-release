@@ -270,8 +270,10 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
                 <span>{{ item.question }}</span>
                 <ChevronDown :size="16" class="faq-chev" />
               </button>
-              <div v-show="openFaq === item.index" class="faq-answer">
-                <p>{{ item.answer }}</p>
+              <div class="faq-panel" :aria-hidden="openFaq !== item.index">
+                <div class="faq-answer">
+                  <p>{{ item.answer }}</p>
+                </div>
               </div>
             </div>
           </div>
