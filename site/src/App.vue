@@ -73,29 +73,32 @@ async function copyInstallCmd() {
   }
 }
 
-// 仿 artideck .kinds 3D 景深切换舞台：3 组纯 HTML 交互复刻模块
 type CapabilityKind = 'chaldea' | 'farming' | 'themes';
 const activeKind = ref<CapabilityKind>('chaldea');
-const kindTabs: { id: CapabilityKind; label: string; desc: string; tag: string }[] = [
-  {
-    id: 'chaldea',
-    label: 'Chaldea 编队库',
-    desc: '国/日服切换、关键词筛选、全球直连/国内镜像切换与一键导入 6 槽位及回合操作轴。',
-    tag: 'internal/chaldea',
-  },
-  {
-    id: 'farming',
-    label: '刷本参数与运行日志',
-    desc: '切换「清自由本」自动置灰目标次数；12 类日志标签筛选与相邻重复自动折叠为 × N。',
-    tag: 'internal/flow',
-  },
-  {
-    id: 'themes',
-    label: '三套纯平主题样本',
-    desc: '同步自 ui/theme/*.go，点击切换全站与实时控件样本，体验 v0.3.10 同款 400ms 圆形扩散过渡。',
-    tag: 'ui/theme/*.go',
-  },
-];
+const kindTabs: { id: CapabilityKind; label: string; desc: string; tag: string; status: string }[] =
+  [
+    {
+      id: 'chaldea',
+      label: 'Chaldea 编队库',
+      desc: '国/日服切换、关键词筛选、全球直连/国内镜像切换与一键导入 6 槽位及回合操作轴。',
+      tag: 'internal/chaldea',
+      status: 'Agent › 已加载 chaldea.center 编队库 · 支持 Laplace v2 直达解析',
+    },
+    {
+      id: 'farming',
+      label: '刷本参数与运行日志',
+      desc: '切换「清自由本」自动置灰目标次数；12 类日志标签筛选与相邻重复自动折叠为 × N。',
+      tag: 'internal/flow',
+      status: 'Runner › 纯 Go 金字塔 NCC 识图 · 4 核并发限幅 · 失败留证 BB/debug/',
+    },
+    {
+      id: 'themes',
+      label: '三套纯平主题样本',
+      desc: '同步自 ui/theme/*.go，点击切换全站与实时控件样本，体验 v0.3.10 同款 400ms 圆形扩散过渡。',
+      tag: 'ui/theme/*.go',
+      status: 'Theme › GPU 片段着色器 400ms 圆形扩散 · 零卡片 1px 细线规范',
+    },
+  ];
 const currentKindMeta = computed(
   () => kindTabs.find((k) => k.id === activeKind.value) ?? kindTabs[0],
 );
@@ -122,25 +125,27 @@ function toggleFaq(idx: string) {
 
 <template>
   <div class="site-shell">
-    <!-- 顶部导航栏 -->
+    <!-- 顶部吸顶栏（复刻 artideck 极简 1px 底线 + / 分隔导航） -->
     <header class="topbar">
       <div class="container topbar-inner">
-        <a class="brand" href="#top" aria-label="BB 首页">
-          <img class="brand-logo" :src="asset('logo.svg')" alt="BB Logo" width="24" height="24" />
-          <span class="brand-name">BB</span>
-          <span class="version-pill mono">
-            <span class="live-dot" aria-hidden="true"></span>
-            {{ liveVersion }}
-          </span>
-        </a>
-
-        <nav class="nav-links" aria-label="主导航">
-          <a href="#composer">回合推演</a>
-          <a href="#capabilities">能力演示</a>
-          <a href="#channels">设备通道</a>
-          <a href="#changelog">更新日志</a>
-          <a href="#faq">常见问题</a>
-        </nav>
+        <div class="topbar-left">
+          <a class="brand" href="#top" aria-label="BB 首页">
+            <img class="brand-logo" :src="asset('logo.svg')" alt="BB Logo" width="22" height="22" />
+            <span class="brand-name">BB</span>
+            <span class="version-pill mono">
+              <span class="live-dot" aria-hidden="true"></span>
+              {{ liveVersion }}
+            </span>
+          </a>
+          <span class="nav-slash mono" aria-hidden="true">/</span>
+          <nav class="nav-links" aria-label="主导航">
+            <a href="#composer">回合推演</a>
+            <a href="#capabilities">能力演示</a>
+            <a href="#channels">设备通道</a>
+            <a href="#changelog">更新日志</a>
+            <a href="#faq">常见问题</a>
+          </nav>
+        </div>
 
         <div class="topbar-actions">
           <div class="theme-mini-group" role="group" aria-label="界面风格">
@@ -174,7 +179,7 @@ function toggleFaq(idx: string) {
     </header>
 
     <main id="top">
-      <!-- HERO：artideck 制图网格 + 左侧刻度尺 + 居中排版 + 单张宣传总览图 -->
+      <!-- HERO：居中排版 + 64px 制图网格 & 刻度尺 + 深色命令行胶囊 + 单张宣传总览图 -->
       <section class="hero drafting-grid">
         <div class="ruler-ticks" aria-hidden="true"></div>
         <img
@@ -216,7 +221,7 @@ function toggleFaq(idx: string) {
               </a>
             </div>
 
-            <div class="cmd-bar">
+            <div class="cmd-bar cmd-bar-dark">
               <Terminal :size="14" class="cmd-icon" />
               <code class="cmd-text">{{ INSTALL_PS1_CMD }}</code>
               <button type="button" class="cmd-copy" @click="copyInstallCmd">
@@ -235,37 +240,55 @@ function toggleFaq(idx: string) {
             </div>
           </div>
 
-          <!-- 全站唯一一张整体宣传截图 -->
-          <figure class="hero-overview-shot">
-            <img
-              :src="asset('screenshots/tactile-light.png')"
-              alt="BB Windows 桌面客户端主界面总览"
-              width="840"
-              height="640"
-            />
-          </figure>
-        </div>
-      </section>
-
-      <!-- 01 · 斜切制图交互带（仿 artideck .rift-band）：直接体验 6 槽位换人与回合编排 -->
-      <section id="composer" class="rift-section">
-        <div class="rift-band">
-          <div class="container">
-            <div class="section-kicker mono">
-              <span class="section-num">01</span>
-              <span>LIVE COMPOSER · 6 槽位实时换人推演</span>
-            </div>
-            <h2 class="section-title">点一下换人，前后排与操作轴实时联动。</h2>
-            <p class="section-lead">
-              直接复刻 BB 桌面端回合编排器：点击「触发 Order Change」观察前排 2 号位与后排 4
-              号位实时对调，点击任意技能、宝具顺位、分支选项或底部色卡策略修改当回合队列。
-            </p>
-            <DemoLineupComposer />
+          <!-- 全站唯一一张整体宣传截图（四角带制图对位角标） -->
+          <div class="reg-frame hero-overview-wrap">
+            <span class="reg-corner tl" aria-hidden="true"></span>
+            <span class="reg-corner tr" aria-hidden="true"></span>
+            <span class="reg-corner bl" aria-hidden="true"></span>
+            <span class="reg-corner br" aria-hidden="true"></span>
+            <figure class="hero-overview-shot">
+              <img
+                :src="asset('screenshots/tactile-light.png')"
+                alt="BB Windows 桌面客户端主界面总览"
+                width="840"
+                height="640"
+              />
+            </figure>
           </div>
         </div>
       </section>
 
-      <!-- 02 · 3D 景深切换交互舞台（仿 artideck .kinds）：零截图复刻三大核心模块 -->
+      <!-- 01 · 深色高反差斜切交互带（复刻 artideck Round trip 明暗节奏） -->
+      <section id="composer" class="rift-section">
+        <div class="rift-band">
+          <div class="container">
+            <div class="rift-header">
+              <div>
+                <div class="section-kicker mono rift-kicker">
+                  <span class="rift-num">01</span>
+                  <span>LIVE COMPOSER · 6 槽位实时换人推演</span>
+                </div>
+                <h2 class="rift-title">点一下换人，前后排与操作轴实时联动。</h2>
+              </div>
+              <p class="rift-lead">
+                直接复刻 BB 桌面端回合编排器：点击「触发 Order Change」观察前排 2 号位与后排 4
+                号位实时对调，点击任意技能、宝具顺位、分支选项或底部色卡策略修改当回合队列。
+              </p>
+            </div>
+
+            <DemoLineupComposer />
+
+            <div class="rift-steps mono">
+              <span><strong>01</strong> 编排技能与宝具</span>
+              <span><strong>02</strong> Order Change 换人</span>
+              <span><strong>03</strong> 6 槽位站位实时推演</span>
+              <span><strong>04</strong> 本地纯 Go NCC 执行</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 · 3D 景深切换交互舞台（复刻 artideck Eight live formats：分段胶囊 + 四角对位角标 + 底部终端条） -->
       <section id="capabilities" class="section">
         <div class="container section-inner">
           <div class="section-kicker mono">
@@ -276,13 +299,13 @@ function toggleFaq(idx: string) {
           <p class="section-lead">{{ currentKindMeta.desc }}</p>
 
           <div class="kind-bar">
-            <div class="kind-tabs" role="tablist" aria-label="核心能力交互演示">
+            <div class="kind-pill-tray" role="tablist" aria-label="核心能力交互演示">
               <button
                 v-for="tab in kindTabs"
                 :key="tab.id"
                 type="button"
                 role="tab"
-                class="kind-tab"
+                class="kind-pill-btn"
                 :class="{ active: activeKind === tab.id }"
                 :aria-selected="activeKind === tab.id"
                 @click="activeKind = tab.id"
@@ -293,10 +316,21 @@ function toggleFaq(idx: string) {
             <span class="pill-tag mono">{{ currentKindMeta.tag }}</span>
           </div>
 
-          <div :key="activeKind" class="kind-stage">
-            <DemoChaldeaPicker v-if="activeKind === 'chaldea'" />
-            <DemoFarmingControls v-else-if="activeKind === 'farming'" />
-            <DemoThemePlayground v-else />
+          <div class="reg-frame">
+            <span class="reg-corner tl" aria-hidden="true"></span>
+            <span class="reg-corner tr" aria-hidden="true"></span>
+            <span class="reg-corner bl" aria-hidden="true"></span>
+            <span class="reg-corner br" aria-hidden="true"></span>
+            <div :key="activeKind" class="kind-stage">
+              <DemoChaldeaPicker v-if="activeKind === 'chaldea'" />
+              <DemoFarmingControls v-else-if="activeKind === 'farming'" />
+              <DemoThemePlayground v-else />
+            </div>
+          </div>
+
+          <div class="stage-terminal-bar mono">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>{{ currentKindMeta.status }}</span>
           </div>
         </div>
       </section>
@@ -449,7 +483,7 @@ function toggleFaq(idx: string) {
         </div>
       </section>
 
-      <!-- 05 · 常见问题 -->
+      <!-- 05 · 常见问题 + 深色底部 CTA 卡片 -->
       <section id="faq" class="section alt">
         <div class="container section-inner">
           <div class="section-kicker mono">
@@ -477,11 +511,36 @@ function toggleFaq(idx: string) {
               <p v-if="openFaqIndex === item.index" class="faq-a">{{ item.answer }}</p>
             </div>
           </div>
+
+          <!-- 复刻 artideck 深色收尾 CTA 卡片 -->
+          <div class="closing-dark-card">
+            <div>
+              <h2 class="closing-dark-title">立即开始使用 BB {{ liveVersion }}</h2>
+              <p class="closing-dark-desc">
+                Windows 10/11 (x64) 单安装包开箱即用，支持客户端内一键增量升级。
+              </p>
+            </div>
+            <div class="closing-dark-actions">
+              <a class="closing-btn-light" :href="liveInstallerUrl" rel="noopener">
+                <Download :size="15" />
+                <span>下载 {{ liveInstallerName }}</span>
+              </a>
+              <a
+                class="closing-btn-ghost"
+                :href="GITHUB_RELEASES_URL"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>Releases</span>
+                <ArrowUpRight :size="15" />
+              </a>
+            </div>
+          </div>
         </div>
       </section>
     </main>
 
-    <!-- Footer -->
+    <!-- Footer + 建筑感水印底带 -->
     <footer class="footer">
       <div class="container">
         <div class="footer-grid">
@@ -490,9 +549,13 @@ function toggleFaq(idx: string) {
               <img class="brand-logo" :src="asset('logo.svg')" alt="BB" width="22" height="22" />
               <span class="brand-name">BB</span>
             </div>
-            <p style="margin: 0; max-width: 420px; line-height: 1.65">
+            <p style="margin: 0 0 12px; max-width: 420px; line-height: 1.65">
               本软件完全免费，仅作自动化测试与编程交流学习之用，切勿用作商业用途；请在学习完成后自行删除，若有违犯，后果自负。
             </p>
+            <span class="version-pill mono">
+              <span class="live-dot" aria-hidden="true"></span>
+              Local-first · 纯 Go 零 CGO
+            </span>
           </div>
 
           <div>
@@ -554,10 +617,16 @@ function toggleFaq(idx: string) {
             </ul>
           </div>
         </div>
+      </div>
 
-        <div class="footer-bottom mono">
-          <span>BB · PURE GO FGO AUTO-FARMING WORKBENCH</span>
-          <span>VUE 3 + VITE-PLUS SSG · © 2026 QIYUOR2</span>
+      <div class="footer-watermark-band drafting-grid">
+        <div class="container footer-watermark-inner">
+          <span class="footer-watermark-tag mono">BB · MOONCELL WORKBENCH · {{ liveVersion }}</span>
+          <div class="footer-watermark-word" aria-hidden="true">BB</div>
+          <div class="footer-bottom mono">
+            <span>© 2026 QIYUOR2</span>
+            <span>VUE 3 + VITE-PLUS SSG</span>
+          </div>
         </div>
       </div>
     </footer>

@@ -1841,3 +1841,311 @@ pre,
     animation: none;
   }
 }
+
+/* ── 吸收 artideck 真实浏览器视觉精髓：斜杠导航、深色命令胶囊、四角对位角标、高反差深色斜切带与建筑水印底带 ── */
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.nav-slash {
+  color: var(--line-ctrl);
+  font-size: 14px;
+  user-select: none;
+}
+
+.cmd-bar-dark {
+  background: #141416;
+  border-color: #2c2c32;
+  color: #f4f4f6;
+}
+
+.cmd-bar-dark .cmd-icon {
+  color: #8a8a94;
+}
+
+.cmd-bar-dark .cmd-text {
+  color: #f4f4f6;
+}
+
+.cmd-bar-dark .cmd-copy {
+  background: #ffffff;
+  color: #141416;
+  border-color: #ffffff;
+  font-weight: 600;
+}
+
+.cmd-bar-dark .cmd-copy:hover {
+  opacity: 0.9;
+}
+
+/* 四角 L 形制图对位角标（artideck Registration Marks） */
+.reg-frame {
+  position: relative;
+  padding: 6px;
+}
+
+.hero-overview-wrap {
+  max-width: 872px;
+  margin: 0 auto;
+}
+
+.reg-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  border-color: var(--accent-brand);
+  opacity: 0.55;
+}
+
+.reg-corner.tl {
+  top: 0;
+  left: 0;
+  border-top: 1.5px solid;
+  border-left: 1.5px solid;
+}
+
+.reg-corner.tr {
+  top: 0;
+  right: 0;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+}
+
+.reg-corner.bl {
+  bottom: 0;
+  left: 0;
+  border-bottom: 1.5px solid;
+  border-left: 1.5px solid;
+}
+
+.reg-corner.br {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1.5px solid;
+  border-right: 1.5px solid;
+}
+
+/* 高反差深色斜切交互带（复刻 artideck .rift-band） */
+.rift-section {
+  background: var(--bg-canvas);
+  padding: 0;
+  border-bottom: none;
+}
+
+.rift-band {
+  background-color: #0e0f12;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+  padding: 84px 0 88px;
+  clip-path: polygon(0 28px, 100% 0, 100% calc(100% - 28px), 0 100%);
+  border: none;
+}
+
+[data-mode='dark'] .rift-band {
+  background-color: #191a1f;
+}
+
+.rift-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 28px;
+  align-items: end;
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.rift-kicker {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.rift-num {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.rift-title {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  color: #f5f6f8;
+}
+
+.rift-lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.rift-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.rift-steps strong {
+  color: #ffffff;
+  margin-right: 6px;
+}
+
+/* 02 区域分段胶囊切换器 + 底部深色终端状态条 */
+.kind-pill-tray {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  gap: 3px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line-ctrl);
+  border-radius: var(--radius-btn);
+}
+
+.kind-pill-btn {
+  padding: 6px 14px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  border-radius: calc(var(--radius-btn) - 1px);
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.kind-pill-btn:hover {
+  color: var(--text-primary);
+}
+
+.kind-pill-btn.active {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.stage-terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  padding: 9px 14px;
+  font-size: 12px;
+  background: #141416;
+  color: #d4d6dc;
+  border: 1px solid #2b2b32;
+  border-radius: var(--radius-btn);
+}
+
+/* 深色底部 CTA 卡片 */
+.closing-dark-card {
+  margin-top: 48px;
+  padding: 32px 36px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  background-color: #111215;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  border: 1px solid #2a2b32;
+  border-radius: var(--radius-btn);
+}
+
+.closing-dark-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.closing-dark-desc {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.closing-dark-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.closing-btn-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  background: #ffffff;
+  color: #111215;
+  border-radius: var(--radius-btn);
+}
+
+.closing-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  font-size: 13.5px;
+  color: #e6e7ec;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--radius-btn);
+}
+
+/* 页脚超大建筑水印底带 */
+.footer {
+  padding-bottom: 0;
+}
+
+.footer-watermark-band {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+  padding: 24px 0 28px;
+  overflow: hidden;
+}
+
+.footer-watermark-inner {
+  position: relative;
+}
+
+.footer-watermark-tag {
+  display: block;
+  text-align: right;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.footer-watermark-word {
+  font-size: clamp(68px, 12vw, 132px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--line);
+  opacity: 0.55;
+  user-select: none;
+  margin: 6px 0 14px;
+}
+
+@media (max-width: 920px) {
+  .nav-slash {
+    display: none;
+  }
+  .rift-header,
+  .rift-steps {
+    grid-template-columns: 1fr;
+  }
+}
