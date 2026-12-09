@@ -2986,3 +2986,82 @@ code {
   font-size: 10px;
   color: var(--text-muted);
 }
+
+/* ============================================================================
+ * 对照真实 v0.3.11 客户端 4 张截图的像素级精修
+ * ========================================================================== */
+.bb-sec-heading,
+.bb-logs-header {
+  background: var(--bg-canvas);
+}
+
+.bb-input,
+.bb-readonly-pill {
+  height: 28px;
+  padding: 0 10px;
+  background: var(--bg-subtle);
+  border: 1px solid transparent;
+  border-radius: var(--radius-input);
+  display: inline-flex;
+  align-items: center;
+}
+
+.bb-input:focus {
+  background: var(--bg-canvas);
+  border-color: var(--line-strong);
+}
+
+.bb-chip-btn {
+  height: 24px;
+  padding: 0 9px;
+  background: var(--bg-subtle);
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+}
+
+.bb-chip-btn.active {
+  background: var(--bg-canvas);
+  border-color: var(--line-ctrl);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.bb-switch.sm {
+  width: 34px;
+  height: 19px;
+  background: var(--line-ctrl);
+}
+
+.bb-switch.sm::after {
+  top: 3px;
+  left: 3px;
+  width: 13px;
+  height: 13px;
+}
+
+.bb-switch.sm.on {
+  background: var(--cta-bg);
+}
+
+.bb-switch.sm.on::after {
+  transform: translateX(15px);
+}
+
+.bb-style-card {
+  background: var(--bg-chrome);
+  border-color: var(--line);
+}
+
+.bb-style-card.active {
+  background: var(--bg-canvas);
+  border: 1.5px solid var(--cta-bg);
+  box-shadow: none;
+}
+
+.bb-about-watermark {
+  right: 22px;
+  bottom: 52px;
+  width: 128px;
+  height: 128px;
+  opacity: 0.08;
+}
