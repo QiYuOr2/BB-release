@@ -11,7 +11,6 @@ import {
   Terminal,
 } from 'kubai-icons-vue/line';
 import BBWindowPreview from './components/BBWindowPreview.vue';
-import CapabilityVisuals from './components/CapabilityVisuals.vue';
 import { useTheme } from './composables/useTheme';
 import { useReleases } from './composables/useReleases';
 import { BB_THEMES, type ThemeStyleId } from './data/themes';
@@ -44,13 +43,6 @@ const showAllReleases = ref(false);
 const visibleReleases = computed(() =>
   showAllReleases.value ? releases.value : releases.value.slice(0, 5),
 );
-
-function capVisualKind(index: string): 'chaldea' | 'branch' | 'verify' | 'migrate' {
-  if (index === '01') return 'chaldea';
-  if (index === '02') return 'branch';
-  if (index === '03') return 'verify';
-  return 'migrate';
-}
 
 // FAQ accordion
 const openFaq = ref<string>('01');
@@ -179,7 +171,6 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
                 <h3 class="cap-title">{{ cap.title }}</h3>
               </div>
               <p class="cap-lead">{{ cap.lead }}</p>
-              <CapabilityVisuals :kind="capVisualKind(cap.index)" />
               <ul class="cap-list">
                 <li v-for="(b, bi) in cap.bullets" :key="bi">{{ b }}</li>
               </ul>
