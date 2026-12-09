@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      kubai-icons-vue:
+        specifier: ^0.23.1
+        version: 0.23.1(vue@3.5.47(typescript@5.9.3))
       vue:
         specifier: ^3.5.13
         version: 3.5.47(typescript@5.9.3)
@@ -699,6 +702,14 @@ packages:
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
+
+  kubai-icons-vue@0.23.1:
+    resolution: {integrity: sha512-Tzh8NE0ABFFBNEV76CtpqgSwVA+qtGfB2cQVZAHhifujUYkkkWzftzZJqn3CgUnfp6KYeDUQNnHTnlgptb1lSQ==}
+    peerDependencies:
+      vue: '>=3.3'
+
+  kubai-icons@0.23.1:
+    resolution: {integrity: sha512-7JhrKeJYlMHzxYdiDt85WRHaR13OLt/l7U8kcq/huGtQn4xAHOVLD6BCzkVsoyRU/t1vwOjVVMD43BiprW6aUA==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -1503,6 +1514,13 @@ snapshots:
     optional: true
 
   js-tokens@4.0.0: {}
+
+  kubai-icons-vue@0.23.1(vue@3.5.47(typescript@5.9.3)):
+    dependencies:
+      kubai-icons: 0.23.1
+      vue: 3.5.47(typescript@5.9.3)
+
+  kubai-icons@0.23.1: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true

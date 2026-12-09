@@ -1,5 +1,5 @@
 /*
- * BB 官方设计令牌 —— 直接同步自 QiYuOr2/BB 源码：
+ * BB 官方设计令牌 : 直接同步自 QiYuOr2/BB 源码：
  *   - ui/theme/tokens.go  (tactile: 默认 · 简洁纯平)
  *   - ui/theme/samurai.go (samurai: Samurai Remnant · 和风墨青)
  *   - ui/theme/extra.go   (extra:   EXTRA Record · 深海蓝金)
@@ -252,7 +252,7 @@
   --grid-dot: rgba(74, 143, 212, 0.1);
 }
 
-/* BB v0.3.9 圆形扩散主题切换动效（View Transitions API） */
+/* 圆形扩散主题切换动效（慢到快 ease-in） */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -265,7 +265,7 @@
 
 ::view-transition-new(root) {
   z-index: 2;
-  animation: bb-theme-reveal 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: bb-theme-reveal 400ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
 }
 
 @keyframes bb-theme-reveal {
