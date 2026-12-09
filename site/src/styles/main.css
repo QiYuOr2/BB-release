@@ -1827,9 +1827,6 @@ code {
 
 .ch-name {
   font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .ch-badge {
@@ -2710,4 +2707,21 @@ code {
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
+}
+
+/* 各区域沿用 BB 双底色交替区分（白/灰、米黄/灰米黄、蓝白/灰蓝） */
+.section-alt {
+  background: var(--bg-chrome);
+}
+
+.section-alt .table-wrap {
+  background: var(--bg-canvas);
+}
+
+.section-alt .channel-table th {
+  background: var(--bg-subtle);
+}
+
+.cap-head {
+  margin-bottom: 12px;
 }
