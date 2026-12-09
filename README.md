@@ -9,25 +9,19 @@ Windows 端 Fate/Grand Order（国服）自动刷本工具，基于 Go 与 [mygo
 
 ## 界面预览
 
-### 自动战斗与 Chaldea 编队库
-
 | 默认 · 自动战斗 | Chaldea 编队库 |
 | :---: | :---: |
-| ![默认简洁纯平主题](docs/screenshots/tactile-light.png) | ![Chaldea 编队库](docs/screenshots/chaldea-picker.png) |
+| ![默认 · 自动战斗](docs/screenshots/tactile-light.png) | ![Chaldea 编队库](docs/screenshots/chaldea-picker.png) |
+| **Samurai Remnant（深 / 浅）** | **EXTRA Record（深 / 浅）** |
+| ![Samurai Remnant 深浅主题](docs/screenshots/samurai-split.png) | ![EXTRA Record 深浅主题](docs/screenshots/extra-split.png) |
 
-### 设置与多主题风格
+<details>
+<summary>展开查看设置页</summary>
+<br>
 
-| 设置与检查更新 | Samurai Remnant（深色） |
-| :---: | :---: |
-| ![设置页](docs/screenshots/settings.png) | ![Samurai Remnant 深色主题](docs/screenshots/samurai-dark.png) |
+![设置页](docs/screenshots/settings.png)
 
-| Samurai Remnant（浅色） | EXTRA Record（深色） |
-| :---: | :---: |
-| ![Samurai Remnant 浅色主题](docs/screenshots/samurai-light.png) | ![EXTRA Record 深色主题](docs/screenshots/extra-dark.png) |
-
-| EXTRA Record（浅色） | |
-| :---: | :---: |
-| ![EXTRA Record 浅色主题](docs/screenshots/extra-light.png) | |
+</details>
 
 ---
 
