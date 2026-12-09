@@ -157,11 +157,10 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
       </section>
 
       <!-- 核心特性 + 设备通道 -->
-      <section id="features" class="section">
+      <section id="features" class="section section-alt">
         <div class="container">
           <div class="section-head">
             <h2 class="section-title">核心能力</h2>
-            <p class="section-sub">围绕日常周回、90++ 换人与批量清自由本构建，无额外依赖。</p>
           </div>
 
           <div class="cap-grid">
@@ -170,7 +169,6 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
                 <span class="cap-idx">{{ cap.index }}</span>
                 <h3 class="cap-title">{{ cap.title }}</h3>
               </div>
-              <p class="cap-lead">{{ cap.lead }}</p>
               <ul class="cap-list">
                 <li v-for="(b, bi) in cap.bullets" :key="bi">{{ b }}</li>
               </ul>
@@ -213,7 +211,6 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
         <div class="container">
           <div class="section-head">
             <h2 class="section-title">更新记录</h2>
-            <p class="section-sub">自动同步 GitHub Releases，客户端内支持原地升级。</p>
           </div>
 
           <div class="release-list">
@@ -251,7 +248,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
       </section>
 
       <!-- 常见问题 -->
-      <section id="faq" class="section">
+      <section id="faq" class="section section-alt">
         <div class="container">
           <div class="section-head">
             <h2 class="section-title">常见问题</h2>
