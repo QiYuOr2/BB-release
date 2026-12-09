@@ -97,7 +97,6 @@ async function fetchLatestReleases() {
         cached.data.length
       ) {
         releases.value = cached.data;
-        return;
       }
     }
   } catch {
