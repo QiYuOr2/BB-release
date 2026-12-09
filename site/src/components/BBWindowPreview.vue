@@ -656,36 +656,62 @@ interface SampleLog {
 
 const logsData = ref<SampleLog[]>([
   {
-    time: '22:14:02',
-    tag: '设备',
-    tone: 'live',
-    text: '雷电高速接口连接成功（实例 #0，1280×720）',
-  },
-  {
-    time: '22:14:04',
-    tag: '编队',
+    time: '2026-12-09 22:49:36',
+    tag: '系统',
     tone: 'brand',
-    text: '进入「队伍确认」350ms 稳态完成，6/6 槽位匹配通过（276px 基准宽）',
+    text: '就绪：请先配置出战编队或在设备连接页连接模拟器',
   },
   {
-    time: '22:14:08',
-    tag: '识图',
-    tone: 'brand',
-    text: '职阶切页 → 杀阶，命中「光之高扬斯卡娅」满破午茶',
-    count: 3,
-  },
-  { time: '22:14:19', tag: '操作', tone: 'live', text: 'T1 执行完毕：1·摩根宝具 + B·B 三同色连携' },
-  {
-    time: '22:14:46',
-    tag: '寻本',
-    tone: 'gold',
-    text: '2D 地图 6 锚块刚体聚类：触右边界，自动转入下一行蛇形扫描',
-  },
-  {
-    time: '22:15:11',
+    time: '2026-12-09 21:24:10',
     tag: '任务',
+    tone: 'gold',
+    text: '任务结束（完成 2 场）：flow: 未启用任何可用体力果实',
+  },
+  {
+    time: '2026-12-09 21:24:10',
+    tag: '操作',
+    tone: 'gold',
+    text: '进关前检测到体力不足，触发吃苹果补体力',
+  },
+  {
+    time: '2026-12-09 21:24:09',
+    tag: '寻本',
+    tone: 'live',
+    text: '发现未首通自由本 (1050,286)，点击进入关卡',
+  },
+  {
+    time: '2026-12-09 21:24:08',
+    tag: '任务',
+    tone: 'live',
+    text: '第 2 场结算完成，已返回地图/关卡界面，准备寻找下一个未首通自由本',
+  },
+  { time: '2026-12-09 21:23:55', tag: '识图', tone: 'live', text: '战斗已进入结算' },
+  {
+    time: '2026-12-09 21:23:16',
+    tag: '操作',
     tone: 'brand',
-    text: '第 1/30 次周回完成，耗时 74.2s，准备进入下一轮',
+    text: '进入回合 T3（技能 6 步，宝具 2 个）',
+  },
+  { time: '2026-12-09 21:22:16', tag: '策略', tone: 'live', text: '宝具色卡连携：凑齐三红卡连携' },
+  {
+    time: '2026-12-09 21:22:01',
+    tag: '识图',
+    tone: 'gold',
+    text: '检测到提示弹窗，点击空白区域跳过',
+    count: 13,
+  },
+  {
+    time: '2026-12-09 21:21:45',
+    tag: '识图',
+    tone: 'live',
+    text: '命中目标助战「光之高扬斯卡娅」+ 礼装「迦勒底午茶时光」，点击选择',
+  },
+  {
+    time: '2026-12-09 21:21:42',
+    tag: '操作',
+    tone: 'brand',
+    text: '助战职阶切换：Assassin → Extra',
+    count: 2,
   },
 ]);
 
@@ -710,7 +736,7 @@ const maxBondStop = ref(true);
 const speedupSkill = ref(true);
 const antiBanRandom = ref(true);
 const stuckRestart = ref(false);
-const watchdogTimeout = ref(120);
+const watchdogTimeout = ref(90);
 const chaldeaMirror = ref<'global' | 'cn'>('global');
 const updateCheckMsg = ref('');
 
