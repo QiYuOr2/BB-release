@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <!-- Outer Diamond Frame: BB Plum-Violet Metallic -->
+    <linearGradient id="bb-frame-grad" x1="36" y1="24" x2="220" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7A8CA"/>
+      <stop offset="48%" stop-color="#B84B84"/>
+      <stop offset="100%" stop-color="#5B245E"/>
+    </linearGradient>
+
+    <!-- Inner Diamond Field: Deep MoonCell Violet -->
+    <linearGradient id="bb-field-grad" x1="128" y1="28" x2="128" y2="228" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#381A4B"/>
+      <stop offset="55%" stop-color="#221030"/>
+      <stop offset="100%" stop-color="#14091E"/>
+    </linearGradient>
+
+    <!-- Archway & Sakura Body: Luminous Sakura-Lilac -->
+    <linearGradient id="bb-sakura-grad" x1="60" y1="42" x2="196" y2="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF2F8"/>
+      <stop offset="44%" stop-color="#F6B0D0"/>
+      <stop offset="100%" stop-color="#C85893"/>
+    </linearGradient>
+
+    <linearGradient id="bb-arch-grad" x1="128" y1="35" x2="128" y2="172" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFEDF5"/>
+      <stop offset="60%" stop-color="#F29FC5"/>
+      <stop offset="100%" stop-color="#C45690"/>
+    </linearGradient>
+
+    <filter id="bb-shadow" x="-12%" y="-12%" width="124%" height="124%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#12071A" flood-opacity="0.42"/>
+    </filter>
+  </defs>
+
+  <!-- 1. Outer Rotated Diamond Frame -->
+  <g filter="url(#bb-shadow)">
+    <path d="M128 12 L244 128 L128 244 L12 128 Z"
+          fill="url(#bb-frame-grad)"
+          stroke="#1C0C29"
+          stroke-width="6"
+          stroke-linejoin="round"/>
+    <path d="M128 31 L225 128 L128 225 L31 128 Z"
+          fill="url(#bb-field-grad)"
+          stroke="#1C0C29"
+          stroke-width="5"
+          stroke-linejoin="round"/>
+    <path d="M128 34 L222 128 L128 222 L34 128 Z"
+          fill="none"
+          stroke="#F4A8CB"
+          stroke-opacity="0.25"
+          stroke-width="1.5"
+          stroke-linejoin="round"/>
+  </g>
+
+  <!-- 2. MoonCell 1-2-3 Honeycomb Matrix -->
+  <g stroke="#1C0C29" stroke-width="5" stroke-linejoin="round">
+    <!-- Row 1: 1 Hex -->
+    <polygon points="128,67 146,77.5 146,98.5 128,109 110,98.5 110,77.5" fill="#2A143E"/>
+    <!-- Row 2: 2 Hexes -->
+    <polygon points="108,101.5 126,112 126,133 108,143.5 90,133 90,112" fill="#35194D"/>
+    <polygon points="148,101.5 166,112 166,133 148,143.5 130,133 130,112" fill="#35194D"/>
+    <!-- Row 3: 3 Hexes -->
+    <polygon points="88,136 106,146.5 106,167.5 88,178 70,167.5 70,146.5" fill="#211031"/>
+    <polygon points="128,136 146,146.5 146,167.5 128,178 110,167.5 110,146.5" fill="#211031"/>
+    <polygon points="168,136 186,146.5 186,167.5 168,178 150,167.5 150,146.5" fill="#211031"/>
+  </g>
+
+  <!-- 3. Archway Frame Over Honeycomb -->
+  <path d="M128 35 L197 74 L197 171 L168 154 L168 95 L128 72 L88 95 L88 154 L59 171 L59 74 Z"
+        fill="url(#bb-arch-grad)"
+        stroke="#1C0C29"
+        stroke-width="5.5"
+        stroke-linejoin="round"/>
+  <path d="M65 77 L128 41 L191 77"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-opacity="0.6"
+        stroke-width="2"
+        stroke-linecap="round"/>
+
+  <!-- 4. Foreground MoonCancer Sakura (3 Intact Petals + 2 Shattered Lower Petals) -->
+  <g stroke="#1C0C29" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Top Petal -->
+    <path fill="url(#bb-sakura-grad)" d="
+      M129 156
+      C116 144 109 124 114 105
+      L123 116
+      L129 102
+      C139 118 142 140 129 156 Z
+    "/>
+    <!-- Left Petal -->
+    <path fill="url(#bb-sakura-grad)" d="
+      M127 157
+      C109 164 88 164 70 156
+      L82 148
+      L71 139
+      C89 132 110 139 127 157 Z
+    "/>
+    <!-- Right Petal -->
+    <path fill="url(#bb-sakura-grad)" d="
+      M131 157
+      C144 139 164 132 186 135
+      L177 146
+      L189 154
+      C172 164 150 165 131 157 Z
+    "/>
+    <!-- Shattered Lower-Left Petals -->
+    <path fill="url(#bb-sakura-grad)" d="M126 161 L114 173 L103 187 L113 191 L124 176 Z"/>
+    <path fill="url(#bb-sakura-grad)" d="M102 189 L94 205 L103 211 L110 194 Z"/>
+    <path fill="url(#bb-sakura-grad)" d="M122 184 L112 203 L121 215 L129 197 Z"/>
+    <!-- Shattered Lower-Right Petals -->
+    <path fill="url(#bb-sakura-grad)" d="M133 161 L147 172 L152 188 L141 189 L132 174 Z"/>
+    <path fill="url(#bb-sakura-grad)" d="M154 173 L169 183 L164 195 L152 186 Z"/>
+    <path fill="url(#bb-sakura-grad)" d="M150 194 L164 204 L154 214 L144 201 Z"/>
+  </g>
+
+  <!-- Center Crimson-Rose Core -->
+  <circle cx="129" cy="157" r="4.5" fill="#DF3B6D" stroke="#1C0C29" stroke-width="2.5"/>
+</svg>

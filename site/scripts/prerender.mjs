@@ -1,0 +1,59 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, '..');
+const distDir = path.join(rootDir, 'dist');
+const ssrDir = path.join(rootDir, 'dist-ssr');
+
+function normalizeSiteUrl(raw) {
+  const fallback = 'https://qiyuor2.github.io/BB-release/';
+  const val = (raw || fallback).trim();
+  return val.endsWith('/') ? val : `${val}/`;
+}
+
+async function main() {
+  const siteUrl = normalizeSiteUrl(process.env.SITE_URL);
+  const templatePath = path.join(distDir, 'index.html');
+  const ssrEntryPath = path.join(ssrDir, 'entry-server.js');
+
+  const template = await fs.readFile(templatePath, 'utf-8');
+  const { render } = await import(pathToFileURL(ssrEntryPath).href);
+  const appHtml = await render();
+
+  let html = template.replace('<!--ssr-outlet-->', appHtml);
+  html = html.replaceAll('https://qiyuor2.github.io/BB-release/', siteUrl);
+
+  await fs.writeFile(templatePath, html, 'utf-8');
+  await fs.writeFile(path.join(distDir, '404.html'), html, 'utf-8');
+
+  const today = new Date().toISOString().slice(0, 10);
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${siteUrl}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
+`;
+  await fs.writeFile(path.join(distDir, 'sitemap.xml'), sitemap, 'utf-8');
+
+  const robots = `User-agent: *
+Allow: /
+
+Sitemap: ${siteUrl}sitemap.xml
+`;
+  await fs.writeFile(path.join(distDir, 'robots.txt'), robots, 'utf-8');
+  await fs.writeFile(path.join(distDir, '.nojekyll'), '', 'utf-8');
+
+  await fs.rm(ssrDir, { recursive: true, force: true });
+  console.log(`[prerender] Rendered static SEO HTML + sitemap.xml + robots.txt for ${siteUrl}`);
+}
+
+main().catch((err) => {
+  console.error('[prerender] Failed:', err);
+  process.exit(1);
+});

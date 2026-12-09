@@ -1,0 +1,284 @@
+/*
+ * BB 官方设计令牌 —— 直接同步自 QiYuOr2/BB 源码：
+ *   - ui/theme/tokens.go  (tactile: 默认 · 简洁纯平)
+ *   - ui/theme/samurai.go (samurai: Samurai Remnant · 和风墨青)
+ *   - ui/theme/extra.go   (extra:   EXTRA Record · 深海蓝金)
+ */
+
+:root,
+[data-style='tactile'][data-mode='light'] {
+  --bg-canvas: #ffffff;
+  --bg-chrome: #f7f7f7;
+  --bg-subtle: #f0f0f2;
+  --bg-hover: #e8e8eb;
+  --line: #e4e4e6;
+  --line-soft: #efefef;
+  --line-ctrl: #d4d4d8;
+  --line-strong: #18181b;
+
+  --text-primary: #141414;
+  --text-secondary: #606066;
+  --text-muted: #9a9aa2;
+
+  --accent-brand: #161616;
+  --accent-brand-tint: #f0f0f2;
+  --cta-bg: #161616;
+  --cta-border: #161616;
+  --cta-ink: #ffffff;
+
+  --accent-gold: #c8372a;
+  --accent-gold-tint: #fceeed;
+  --accent-bb: #7d4685;
+  --accent-bb-tint: #f5eff6;
+  --accent-live: #1f874c;
+  --accent-live-tint: #eaf6ef;
+
+  --card-b: #c8372a;
+  --card-b-tint: #fceeed;
+  --card-a: #1d5bb8;
+  --card-a-tint: #eef4fc;
+  --card-q: #1f874c;
+  --card-q-tint: #eaf6ef;
+
+  --radius-panel: 0px;
+  --radius-btn: 4px;
+  --radius-pill: 3px;
+  --radius-input: 4px;
+  --grid-dot: rgba(20, 20, 20, 0.06);
+}
+
+[data-style='tactile'][data-mode='dark'] {
+  --bg-canvas: #121212;
+  --bg-chrome: #181818;
+  --bg-subtle: #1d1d1d;
+  --bg-hover: #262626;
+  --line: #262626;
+  --line-soft: #1f1f1f;
+  --line-ctrl: #343434;
+  --line-strong: #525252;
+
+  --text-primary: #efefef;
+  --text-secondary: #9a9a9a;
+  --text-muted: #636363;
+
+  --accent-brand: #ededed;
+  --accent-brand-tint: #222222;
+  --cta-bg: #ededed;
+  --cta-border: #ededed;
+  --cta-ink: #111111;
+
+  --accent-gold: #c83e31;
+  --accent-gold-tint: #2a1715;
+  --accent-bb: #c488cc;
+  --accent-bb-tint: #281e2a;
+  --accent-live: #3fa66c;
+  --accent-live-tint: #15241c;
+
+  --card-b: #e05548;
+  --card-b-tint: #2a1715;
+  --card-a: #5c98e8;
+  --card-a-tint: #152132;
+  --card-q: #3fa66c;
+  --card-q-tint: #15241c;
+
+  --radius-panel: 0px;
+  --radius-btn: 4px;
+  --radius-pill: 3px;
+  --radius-input: 4px;
+  --grid-dot: rgba(255, 255, 255, 0.055);
+}
+
+[data-style='samurai'][data-mode='light'] {
+  --bg-canvas: #f5f1e8;
+  --bg-chrome: #ece6da;
+  --bg-subtle: #e5dfd1;
+  --bg-hover: #dcd4c3;
+  --line: #2a6f71;
+  --line-soft: #dfd7c6;
+  --line-ctrl: #c4baa6;
+  --line-strong: #b83728;
+
+  --text-primary: #1c1916;
+  --text-secondary: #5d564b;
+  --text-muted: #8a8274;
+
+  --accent-brand: #b83728;
+  --accent-brand-tint: #f5dfdc;
+  --cta-bg: #b83728;
+  --cta-border: #b83728;
+  --cta-ink: #ffffff;
+
+  --accent-gold: #b83728;
+  --accent-gold-tint: #f3dcd7;
+  --accent-bb: #8f4062;
+  --accent-bb-tint: #f0dce3;
+  --accent-live: #2a7866;
+  --accent-live-tint: #e2ece8;
+
+  --card-b: #b83728;
+  --card-b-tint: #f3dcd7;
+  --card-a: #2a6f71;
+  --card-a-tint: #e2eceb;
+  --card-q: #2a7866;
+  --card-q-tint: #e2ece8;
+
+  --radius-panel: 0px;
+  --radius-btn: 0px;
+  --radius-pill: 0px;
+  --radius-input: 0px;
+  --grid-dot: rgba(42, 111, 113, 0.09);
+}
+
+[data-style='samurai'][data-mode='dark'] {
+  --bg-canvas: #121110;
+  --bg-chrome: #181715;
+  --bg-subtle: #201e1b;
+  --bg-hover: #2a2723;
+  --line: #3b8d8e;
+  --line-soft: #26231e;
+  --line-ctrl: #3a3630;
+  --line-strong: #c84333;
+
+  --text-primary: #f0ebe1;
+  --text-secondary: #9b9488;
+  --text-muted: #6e675d;
+
+  --accent-brand: #c84333;
+  --accent-brand-tint: #261916;
+  --cta-bg: #c84333;
+  --cta-border: #c84333;
+  --cta-ink: #ffffff;
+
+  --accent-gold: #c84333;
+  --accent-gold-tint: #2a1815;
+  --accent-bb: #d48aa0;
+  --accent-bb-tint: #281d20;
+  --accent-live: #4aa38b;
+  --accent-live-tint: #162420;
+
+  --card-b: #d64937;
+  --card-b-tint: #2a1815;
+  --card-a: #4ea2a4;
+  --card-a-tint: #162323;
+  --card-q: #4aa38b;
+  --card-q-tint: #162420;
+
+  --radius-panel: 0px;
+  --radius-btn: 0px;
+  --radius-pill: 0px;
+  --radius-input: 0px;
+  --grid-dot: rgba(59, 141, 142, 0.11);
+}
+
+[data-style='extra'][data-mode='light'] {
+  --bg-canvas: #f7f9fc;
+  --bg-chrome: #edf1f7;
+  --bg-subtle: #e4eaf3;
+  --bg-hover: #d8e1ee;
+  --line: #d4dce8;
+  --line-soft: #e3e8f0;
+  --line-ctrl: #bec9da;
+  --line-strong: #1c4478;
+
+  --text-primary: #111e32;
+  --text-secondary: #536580;
+  --text-muted: #7c8ea8;
+
+  --accent-brand: #1c4478;
+  --accent-brand-tint: #e4ecf7;
+  --cta-bg: #1c4478;
+  --cta-border: #1c4478;
+  --cta-ink: #ffffff;
+
+  --accent-gold: #a8822a;
+  --accent-gold-tint: #f5efe0;
+  --accent-bb: #8f446b;
+  --accent-bb-tint: #f2e8ee;
+  --accent-live: #1f875c;
+  --accent-live-tint: #e4f4ec;
+
+  --card-b: #c4392f;
+  --card-b-tint: #f9e9e8;
+  --card-a: #1c4478;
+  --card-a-tint: #e4ecf7;
+  --card-q: #1f875c;
+  --card-q-tint: #e4f4ec;
+
+  --radius-panel: 0px;
+  --radius-btn: 0px;
+  --radius-pill: 0px;
+  --radius-input: 0px;
+  --grid-dot: rgba(28, 68, 120, 0.08);
+}
+
+[data-style='extra'][data-mode='dark'] {
+  --bg-canvas: #0e141f;
+  --bg-chrome: #131b29;
+  --bg-subtle: #192334;
+  --bg-hover: #212e44;
+  --line: #212e43;
+  --line-soft: #1a2536;
+  --line-ctrl: #2e3f5b;
+  --line-strong: #d4b262;
+
+  --text-primary: #edf2f8;
+  --text-secondary: #8a9db8;
+  --text-muted: #617694;
+
+  --accent-brand: #4a8fd4;
+  --accent-brand-tint: #17263a;
+  --cta-bg: #d4b262;
+  --cta-border: #d4b262;
+  --cta-ink: #0e141f;
+
+  --accent-gold: #d4b262;
+  --accent-gold-tint: #262218;
+  --accent-bb: #d88ab4;
+  --accent-bb-tint: #261c29;
+  --accent-live: #4aa886;
+  --accent-live-tint: #142622;
+
+  --card-b: #d95b52;
+  --card-b-tint: #29181a;
+  --card-a: #4a8fd4;
+  --card-a-tint: #17263a;
+  --card-q: #4aa886;
+  --card-q-tint: #142622;
+
+  --radius-panel: 0px;
+  --radius-btn: 0px;
+  --radius-pill: 0px;
+  --radius-input: 0px;
+  --grid-dot: rgba(74, 143, 212, 0.1);
+}
+
+/* BB v0.3.9 圆形扩散主题切换动效（View Transitions API） */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation: bb-theme-reveal 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bb-theme-reveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50vw) var(--vt-y, 50vh));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50vw) var(--vt-y, 50vh));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) {
+    animation-duration: 1ms;
+  }
+}
