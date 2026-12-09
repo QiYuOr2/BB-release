@@ -1,5 +1,47 @@
 [
   {
+    "tag": "v0.3.14",
+    "date": "2026-12-09",
+    "series": "v0.3",
+    "headline": "修复应用层并发竞态与资源退出清理",
+    "installerName": "bb-setup-0.3.14-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.14/bb-setup-0.3.14-amd64.exe",
+    "installerSizeMB": "11.9 MB",
+    "hasDelta": true,
+    "highlights": [
+      "修复应用层并发竞态与资源退出清理：将退出标记改为原子操作并统一 shutdown() 幂等清理（任务、设备会话、托盘、主题监听与过渡位图）；系统对话框提前快照窗口/文件名并通过 dispatchMain 回主线程；设备探测增加代次与取消控制，防止慢返回覆盖新连接或泄漏句柄；ToggleRun 增加任务在途检查避免快速停启重入。",
+      "修复原生方案导入遗漏非助战礼装（PartyCEs/PartyCEMLB）的问题，以及 BBchannel Page.ToPlan() 漏映射「仅好友」与「满破要求」的问题；将礼装槽位索引从包级全局变量迁入 AppState 并隔离不同实例状态；为敌方目标标签补齐越界保护；修复 Chaldea 粘贴分享串因 ID=0 无法展开「操作轴」的问题；优化 Windows 自定义光标缓存的原子写入与关闭顺序。"
+    ]
+  },
+  {
+    "tag": "v0.3.13",
+    "date": "2026-12-09",
+    "series": "v0.3",
+    "headline": "修复设备层并发安全与多分辨率坐标偏移问题",
+    "installerName": "bb-setup-0.3.13-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.13/bb-setup-0.3.13-amd64.exe",
+    "installerSizeMB": "11.9 MB",
+    "hasDelta": true,
+    "highlights": [
+      "修复设备层并发安全与多分辨率坐标偏移问题：为雷电后端补齐互斥锁、分辨率与虚表空指针校验、命令超时及含逗号实例名解析；修复 ADB 后端未传初始分辨率时首次截图无法更新缩放比例导致非 1080p 点击偏移的问题；为 Win32 后端补齐 GDI 句柄恢复与返回值校验、并发锁、SendMessageTimeoutW 防假死及滑动比例插值；为 MuMu 后端补齐超时控制、半初始化句柄回收、mumuPID 误重连防护与滑动返回值检查。",
+      "为 Windows 侧所有外部 CLI 调用统一开启 HideWindow 消除黑框闪现，并为 device.Session 新增去重 Close() 方法。"
+    ]
+  },
+  {
+    "tag": "v0.3.12",
+    "date": "2026-12-09",
+    "series": "v0.3",
+    "headline": "修复自动化状态机多项稳定性问题",
+    "installerName": "bb-setup-0.3.12-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.12/bb-setup-0.3.12-amd64.exe",
+    "installerSizeMB": "11.9 MB",
+    "hasDelta": true,
+    "highlights": [
+      "修复自动化状态机多项稳定性问题：取消任务时改用可释放 time.Timer 等待，消除 goroutine 泄漏；修复 ClearAP=false 时仍可能触发吃苹果、刷够目标次数后因体力不足卡死超时以及无匹配助战时无限刷新死循环的问题；为攻击选卡阶段与苹果弹窗关闭补齐超时错误返回。",
+      "修复战斗引擎指令卡克制映射错位（改为直接记录在 Card.Weak 并兼容旧映射）与 Runner.Run 提前结算未终止循环、换人技能漏校验问题；为助战头像模板缓存记录原始基准尺寸，避免二次命中时缩放基准突变，并为失败的远程模板下载增加短时负缓存以降低热循环开销。"
+    ]
+  },
+  {
     "tag": "v0.3.11",
     "date": "2026-12-09",
     "series": "v0.3",
