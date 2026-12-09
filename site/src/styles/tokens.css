@@ -1,5 +1,5 @@
 /*
- * BB 官方设计令牌 : 直接同步自 QiYuOr2/BB 源码：
+ * BB 官方设计令牌 —— 直接同步自 QiYuOr2/BB 源码：
  *   - ui/theme/tokens.go  (tactile: 默认 · 简洁纯平)
  *   - ui/theme/samurai.go (samurai: Samurai Remnant · 和风墨青)
  *   - ui/theme/extra.go   (extra:   EXTRA Record · 深海蓝金)
@@ -28,6 +28,7 @@
 
   --accent-gold: #c8372a;
   --accent-gold-tint: #fceeed;
+  --gold-ink: #ffffff;
   --accent-bb: #7d4685;
   --accent-bb-tint: #f5eff6;
   --accent-live: #1f874c;
@@ -40,11 +41,16 @@
   --card-q: #1f874c;
   --card-q-tint: #eaf6ef;
 
+  --slot-wire: #d4d4d8;
+  --slot-assist: #18181b;
+  --nameplate-bg: #f7f7f7;
+
   --radius-panel: 0px;
   --radius-btn: 4px;
   --radius-pill: 3px;
   --radius-input: 4px;
-  --grid-dot: rgba(20, 20, 20, 0.06);
+  --radius-slot: 5px;
+  --grid-dot: rgba(20, 20, 20, 0.055);
 }
 
 [data-style='tactile'][data-mode='dark'] {
@@ -69,6 +75,7 @@
 
   --accent-gold: #c83e31;
   --accent-gold-tint: #2a1715;
+  --gold-ink: #ffffff;
   --accent-bb: #c488cc;
   --accent-bb-tint: #281e2a;
   --accent-live: #3fa66c;
@@ -81,11 +88,16 @@
   --card-q: #3fa66c;
   --card-q-tint: #15241c;
 
+  --slot-wire: #343434;
+  --slot-assist: #525252;
+  --nameplate-bg: #181818;
+
   --radius-panel: 0px;
   --radius-btn: 4px;
   --radius-pill: 3px;
   --radius-input: 4px;
-  --grid-dot: rgba(255, 255, 255, 0.055);
+  --radius-slot: 5px;
+  --grid-dot: rgba(255, 255, 255, 0.05);
 }
 
 [data-style='samurai'][data-mode='light'] {
@@ -110,6 +122,7 @@
 
   --accent-gold: #b83728;
   --accent-gold-tint: #f3dcd7;
+  --gold-ink: #ffffff;
   --accent-bb: #8f4062;
   --accent-bb-tint: #f0dce3;
   --accent-live: #2a7866;
@@ -122,11 +135,16 @@
   --card-q: #2a7866;
   --card-q-tint: #e2ece8;
 
+  --slot-wire: #2a6f71;
+  --slot-assist: #b83728;
+  --nameplate-bg: #ece6da;
+
   --radius-panel: 0px;
   --radius-btn: 0px;
   --radius-pill: 0px;
   --radius-input: 0px;
-  --grid-dot: rgba(42, 111, 113, 0.09);
+  --radius-slot: 0px;
+  --grid-dot: rgba(42, 111, 113, 0.085);
 }
 
 [data-style='samurai'][data-mode='dark'] {
@@ -151,6 +169,7 @@
 
   --accent-gold: #c84333;
   --accent-gold-tint: #2a1815;
+  --gold-ink: #ffffff;
   --accent-bb: #d48aa0;
   --accent-bb-tint: #281d20;
   --accent-live: #4aa38b;
@@ -163,11 +182,16 @@
   --card-q: #4aa38b;
   --card-q-tint: #162420;
 
+  --slot-wire: #3b8d8e;
+  --slot-assist: #c84333;
+  --nameplate-bg: #181715;
+
   --radius-panel: 0px;
   --radius-btn: 0px;
   --radius-pill: 0px;
   --radius-input: 0px;
-  --grid-dot: rgba(59, 141, 142, 0.11);
+  --radius-slot: 0px;
+  --grid-dot: rgba(59, 141, 142, 0.1);
 }
 
 [data-style='extra'][data-mode='light'] {
@@ -192,6 +216,7 @@
 
   --accent-gold: #a8822a;
   --accent-gold-tint: #f5efe0;
+  --gold-ink: #ffffff;
   --accent-bb: #8f446b;
   --accent-bb-tint: #f2e8ee;
   --accent-live: #1f875c;
@@ -204,11 +229,16 @@
   --card-q: #1f875c;
   --card-q-tint: #e4f4ec;
 
+  --slot-wire: #bec9da;
+  --slot-assist: #a8822a;
+  --nameplate-bg: #edf1f7;
+
   --radius-panel: 0px;
   --radius-btn: 0px;
   --radius-pill: 0px;
   --radius-input: 0px;
-  --grid-dot: rgba(28, 68, 120, 0.08);
+  --radius-slot: 0px;
+  --grid-dot: rgba(28, 68, 120, 0.075);
 }
 
 [data-style='extra'][data-mode='dark'] {
@@ -233,6 +263,7 @@
 
   --accent-gold: #d4b262;
   --accent-gold-tint: #262218;
+  --gold-ink: #0e141f;
   --accent-bb: #d88ab4;
   --accent-bb-tint: #261c29;
   --accent-live: #4aa886;
@@ -245,14 +276,19 @@
   --card-q: #4aa886;
   --card-q-tint: #142622;
 
+  --slot-wire: #2e3f5b;
+  --slot-assist: #d4b262;
+  --nameplate-bg: #131b29;
+
   --radius-panel: 0px;
   --radius-btn: 0px;
   --radius-pill: 0px;
   --radius-input: 0px;
-  --grid-dot: rgba(74, 143, 212, 0.1);
+  --radius-slot: 0px;
+  --grid-dot: rgba(74, 143, 212, 0.095);
 }
 
-/* 圆形扩散主题切换动效（慢到快 ease-in） */
+/* BB v0.3.10 圆形扩散主题切换动效：400ms 由慢到快缓动 */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -265,7 +301,7 @@
 
 ::view-transition-new(root) {
   z-index: 2;
-  animation: bb-theme-reveal 400ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+  animation: bb-theme-reveal 400ms cubic-bezier(0.42, 0, 1, 1) forwards;
 }
 
 @keyframes bb-theme-reveal {
