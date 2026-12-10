@@ -7,6 +7,7 @@ on:
     paths:
       - 'site/**'
       - 'docs/screenshots/**'
+      - 'vercel.json'
       - '.github/workflows/pages.yml'
   release:
     types: [published, edited]
@@ -50,7 +51,7 @@ jobs:
       - name: Build static SEO site
         env:
           BASE_PATH: /BB-release/
-          SITE_URL: https://qiyuor2.github.io/BB-release/
+          SITE_URL: https://bb.qiyuor2.me/
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           . "$HOME/.config/vite-plus/env"
@@ -64,3 +65,15 @@ jobs:
           publish_branch: gh-pages
           force_orphan: true
           commit_message: 'deploy: sync BB site (${{ github.event_name }} ${{ github.ref_name }})'
+
+      - name: Trigger Vercel redeploy on release
+        if: ${{ github.event_name == 'release' || github.event_name == 'workflow_dispatch' }}
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$VERCEL_DEPLOY_HOOK_URL" ]; then
+            curl -fsSL -X POST "$VERCEL_DEPLOY_HOOK_URL"
+            echo ""
+          else
+            echo "VERCEL_DEPLOY_HOOK_URL secret not configured; skipping Vercel deploy hook."
+          fi

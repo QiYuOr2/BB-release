@@ -1,5 +1,37 @@
 [
   {
+    "tag": "v0.4.0",
+    "date": "2026-12-10",
+    "series": "v0.3",
+    "headline": "全面支持全从者分支/变色技能编排与自动化（含 Chaldea 导入适配）",
+    "installerName": "bb-setup-0.4.0-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.4.0/bb-setup-0.4.0-amd64.exe",
+    "installerSizeMB": "12.1 MB",
+    "hasDelta": true,
+    "highlights": [
+      "全面支持全从者分支/变色技能编排与自动化（含 Chaldea 导入适配）：",
+      "覆盖 16 位分支技能从者（黄金BB、卫宫、太空伊什塔尔、库库尔坎、岸波白野、但丁、玉兔、芙萝拉、普勒拉蒂、莉莉丝等），支持回合编排与 Chaldea tdTypeChanges / skillActSelectSelections 自动映射，优化分支选择高亮视觉对比度。",
+      "新增 x.png 技能弹窗识别（兼容弹窗弹出时右下角攻击按钮仍可见的场景），防止误点从者立绘进入详情页。",
+      "优化设备连接体验与 ADB 截屏性能（#51）："
+    ]
+  },
+  {
+    "tag": "v0.3.22",
+    "date": "2026-12-10",
+    "series": "v0.3",
+    "headline": "新增本地多套刷本方案（Preset / Profile）管理（#52）",
+    "installerName": "bb-setup-0.3.22-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.22/bb-setup-0.3.22-amd64.exe",
+    "installerSizeMB": "12.0 MB",
+    "hasDelta": true,
+    "highlights": [
+      "新增本地多套刷本方案（Preset / Profile）管理（#52）：",
+      "本地 presets.json 原子持久化，支持新增/另存为、一键切换、未保存修改 ● 提示与覆盖保存/还原、行内原地重命名（自动聚焦并置光标至尾部）、按需搜索（≥5 套方案显示）、两步确认删除、滚动列表上下动态渐变遮罩与旧版 last_plan.json 平滑迁移，跨方案严格隔离本机路径与全局设置，任务运行中自动锁定防误改。",
+      "新增刷本效率统计面板（#53）：",
+      "在 flow.RealExecutor 补充结构化统计事件采集，于运行日志页底部右侧悬浮文件夹页签式可折叠效率面板（带图层缓存过渡动画、不挤压日志空间、避让右侧 ×N 胶囊），展示完成场次、单场均时/总耗时/最快单场、四色苹果消耗、助战刷新与异常恢复次数，并持久化最近历史摘要至 stats_history.json。"
+    ]
+  },
+  {
     "tag": "v0.3.21",
     "date": "2026-12-10",
     "series": "v0.3",
@@ -398,34 +430,6 @@
     "highlights": [
       "新增 Fate/Samurai Remnant「盈月墨青」主题（支持盈月夜墨深色与江户和纸浅色），含 45° 切角木札编队卡、双翼六角铭牌、六角切角朱印主按钮与设置页三主题等宽预览卡。",
       "修复回合编排动作队列叠层滚动条遮挡行尾删除 × 按钮的问题。"
-    ]
-  },
-  {
-    "tag": "v0.1.2",
-    "date": "2026-12-08",
-    "series": "v0.1",
-    "headline": "吃苹果点击确定后等待体力恢复弹窗完全关闭，修复残留弹窗导致的重复吃果与「未找到已",
-    "installerName": "bb-setup-0.1.2-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.1.2/bb-setup-0.1.2-amd64.exe",
-    "installerSizeMB": "10.9 MB",
-    "hasDelta": true,
-    "highlights": [
-      "吃苹果点击确定后等待体力恢复弹窗完全关闭，修复残留弹窗导致的重复吃果与「未找到已启用的可用苹果」误报错。",
-      "本次战斗进入结算时立即将剩余刷本次数 -1；剩余次数归零后不再触发吃苹果，若遇到体力弹窗直接关闭并正常结束。"
-    ]
-  },
-  {
-    "tag": "v0.1.1",
-    "date": "2026-12-08",
-    "series": "v0.1",
-    "headline": "超回合兜底与选卡续关自动检测 1–3 号位可用宝具卡并优先释放，剩余卡位再按指令",
-    "installerName": "bb-setup-0.1.1-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.1.1/bb-setup-0.1.1-amd64.exe",
-    "installerSizeMB": "10.9 MB",
-    "hasDelta": true,
-    "highlights": [
-      "超回合兜底与选卡续关自动检测 1–3 号位可用宝具卡并优先释放，剩余卡位再按指令卡优先级补足。",
-      "体力果实选择移除滑动模拟，改为直接点击列表右侧滚动条下方定位蓝/铜苹果。"
     ]
   }
 ]
