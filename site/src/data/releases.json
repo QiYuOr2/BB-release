@@ -1,5 +1,106 @@
 [
   {
+    "tag": "v0.3.21",
+    "date": "2026-12-10",
+    "series": "v0.3",
+    "headline": "细化极端异常恢复策略",
+    "installerName": "bb-setup-0.3.21-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.21/bb-setup-0.3.21-amd64.exe",
+    "installerSizeMB": "12.0 MB",
+    "hasDelta": true,
+    "highlights": [
+      "细化极端异常恢复策略：",
+      "检测到「通信中」（StageLoading）时重置看门狗并在 LoadingGrace（默认 60s）总上限内自动延长等待宽限，避免弱网时段误判卡死同时保留真死锁超时保护。",
+      "新增设备通道断连有限次退避重连（OnReconnect，默认最多 3 次，严格限定同通道重连并自动释放旧句柄）。",
+      "在 TemplateBank 预留可选维护/强制更新模板槽位（maintenance.png/force_update.png，缺失时静默跳过），并新增 ErrNonRecoverableModal：命中不可恢复弹窗或连续重连熔断时直接落盘诊断快照并优雅停机，避免无意义循环重启。"
+    ]
+  },
+  {
+    "tag": "v0.3.20",
+    "date": "2026-12-10",
+    "series": "v0.3",
+    "headline": "新增异常现场诊断记录器（internal/flow/diag.go）",
+    "installerName": "bb-setup-0.3.20-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.20/bb-setup-0.3.20-amd64.exe",
+    "installerSizeMB": "12.0 MB",
+    "hasDelta": true,
+    "highlights": [
+      "新增异常现场诊断记录器（internal/flow/diag.go）：以有界环形缓冲保留最近帧 JPEG 截图、阶段信号与状态机轨迹，在触发看门狗卡死、阶段等待超时、助战刷新超限或编队校验失败时自动落盘快照并自动裁剪旧文件。",
+      "新增脱敏诊断包一键导出（internal/storage/diag_export.go 及日志页「诊断包」按钮）：将脱敏后的 PlanSnapshot、近期运行日志、最近诊断快照与卡死留证原子打包为 ZIP 文件，绝不包含本机路径或敏感凭据。"
+    ]
+  },
+  {
+    "tag": "v0.3.19",
+    "date": "2026-12-09",
+    "series": "v0.3",
+    "headline": "拆分刷本方案快照 PlanSnapshot 与持久化逻辑至 internal/a",
+    "installerName": "bb-setup-0.3.19-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.19/bb-setup-0.3.19-amd64.exe",
+    "installerSizeMB": "11.9 MB",
+    "hasDelta": true,
+    "highlights": [
+      "拆分刷本方案快照 PlanSnapshot 与持久化逻辑至 internal/app/plan_snapshot.go，导出方案 JSON 不再泄露本机路径、设备参数与界面偏好，同时保持旧版方案文件无损导入。",
+      "将 storage.Settings 中默认开启的 MinToTray/MaxBondStop/AntiBanRandom 改为可选指针字段，旧版配置缺失这些键时保留默认值。",
+      "将 internal/flow/executor.go 按职责拆分为 executor.go、assist.go、battle_exec.go；以显式 SkipSettleDelays 与哨兵错误 ErrFormationCostExceeded 替换隐式魔数与中文错误子串匹配，并清理无引用的 ui/widgets/titlebar.go。"
+    ]
+  },
+  {
+    "tag": "v0.3.18",
+    "date": "2026-12-09",
+    "series": "v0.3",
+    "headline": "修复 Chaldea 编队转换准确性问题",
+    "installerName": "bb-setup-0.3.18-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.18/bb-setup-0.3.18-amd64.exe",
+    "installerSizeMB": "11.9 MB",
+    "hasDelta": true,
+    "highlights": [
+      "修复 Chaldea 编队转换准确性问题：校正 tdTypeChanges 整数色卡枚举与弹窗选项顺序的映射并补齐字典形态解析；适配 2 选 1 变色技能（如卫宫 S3 蓝/红切换）选项映射；冠位助战礼装改从 CESlots 直接保留 3 槽位置语义；回合首动敌方目标写入 Turn.EnemyTarget 而非误生成回合中切目标动作；非法换人索引与未知动作类型显式记录警告并跳过无效动作。",
+      "修复图鉴查询与只读保护：AllServants/AllCEs/AllMysticCodes/FilterCEs 返回防御性副本避免外部篡改全局切片；LookupServant 在显式指定职阶后缀且未命中时不再静默回退到其他职阶同名从者；LookupMysticCode 补充全角/半角名称归一化匹配。"
+    ]
+  },
+  {
+    "tag": "v0.3.17",
+    "date": "2026-12-09",
+    "series": "v0.3",
+    "headline": "优化 UI 渲染与落盘性能",
+    "installerName": "bb-setup-0.3.17-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.17/bb-setup-0.3.17-amd64.exe",
+    "installerSizeMB": "11.9 MB",
+    "hasDelta": true,
+    "highlights": [
+      "优化 UI 渲染与落盘性能：theme.Current() 改为预构建色板缓存 + 无锁原子指针读取，消除每帧重复解析色值；ui/assets 移除启动时冗余的双重 image.Decode 并改为按需惰性解码；窗口运行态下的配置/方案保存改为 300ms 防抖合并写盘并在退出/重启前同步刷盘；日志虚拟列表改用单调递增稳定 Key。",
+      "修复 UI 交互与更新器细节：SegmentedTabs 下划线模式改用 TopNavTabsReactive 恢复指示条平滑过渡；清自由本正常完成后保留「已完成」状态展示；InstallUpdate 补充 10 分钟超时，并在 RelaunchApp 重启前调用 shutdown() 完成落盘与资源回收。"
+    ]
+  },
+  {
+    "tag": "v0.3.16",
+    "date": "2026-12-09",
+    "series": "v0.3",
+    "headline": "优化识图热路径与匹配健壮性",
+    "installerName": "bb-setup-0.3.16-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.16/bb-setup-0.3.16-amd64.exe",
+    "installerSizeMB": "11.9 MB",
+    "hasDelta": true,
+    "highlights": [
+      "优化识图热路径与匹配健壮性：在 vision.Template 上按分辨率比例缓存缩放后的灰度模板，避免每帧重复重采样；修复 FindAll 空屏校验、模板阈值回退与负坐标 ROI 偏移；DetectFormationScreen 改为轻量局部模板检测，避免每次判定触发全量 DetectFrame；补选指令卡路径改用 detectBattleFrameFast。",
+      "强化战斗与状态机防卡死闭环：DetectFrame 前置检测 Reconnect/NotAvailable 阻断弹窗，避免半透明遮罩下底层按钮误掩盖；修复清自由本地图红点排序的严格弱序一致性，并在展开关卡列表等待期间支持断线重连处理；新增 ErrStageTimeout 接入 Dealer.Deal，使超时触发 OnStuck 留证与自动重启闭环生效。"
+    ]
+  },
+  {
+    "tag": "v0.3.15",
+    "date": "2026-12-09",
+    "series": "v0.3",
+    "headline": "修复本地存储、网络缓存与基础控件的并发竞态与内存泄漏",
+    "installerName": "bb-setup-0.3.15-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.15/bb-setup-0.3.15-amd64.exe",
+    "installerSizeMB": "11.9 MB",
+    "hasDelta": true,
+    "highlights": [
+      "修复本地存储、网络缓存与基础控件的并发竞态与内存泄漏：为 storage.Store 补齐互斥锁、CreateTemp 原子写盘、日志轮转（4 MiB 上限）与损坏行容错；修复 chaldea.Client 缓存写入竞态与 Atlas 24h TTL 未生效问题，并为 Chaldea 异步拉取补齐取消控制与退出守卫。",
+      "优化 catalog 远程图片缓存：引入 256 上限 LRU、60s 失败退避重试、并发下载信号量（6 路）、同 URL 回调合并与原子写盘；vision.Template 改用 sync.Once 并发安全加载并移除未使用的 rgba 内存占用；限制 LEDToggle 动画状态表上限以防内存增长。"
+    ]
+  },
+  {
     "tag": "v0.3.14",
     "date": "2026-12-09",
     "series": "v0.3",
@@ -325,22 +426,6 @@
     "highlights": [
       "超回合兜底与选卡续关自动检测 1–3 号位可用宝具卡并优先释放，剩余卡位再按指令卡优先级补足。",
       "体力果实选择移除滑动模拟，改为直接点击列表右侧滚动条下方定位蓝/铜苹果。"
-    ]
-  },
-  {
-    "tag": "v0.1.0",
-    "date": "2026-12-08",
-    "series": "v0.1",
-    "headline": "四条独立 Windows 设备通道",
-    "installerName": "bb-setup-0.1.0-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.1.0/bb-setup-0.1.0-amd64.exe",
-    "installerSizeMB": "10.9 MB",
-    "hasDelta": false,
-    "highlights": [
-      "四条独立 Windows 设备通道：雷电高速接口、ADB、MuMu 高速接口、Win32 窗口（支持本地浏览选择目录与 adb.exe）。",
-      "纯 Go 无 CGO 模板匹配识图与内置核心素材，支持战斗阶段探测、波次/回合识别、选卡色卡与克制识别、常规及冠位助战复合匹配。",
-      "1×6 编队与动态 1–N 回合技能/令咒/换人/宝具编排、自定义指令卡优先级、体力自动吃苹果、满羁绊停止与防卡死异常保护。",
-      "兼容导入 BBchannel 配置，支持双界面风格（Fate/EXTRA Record 与微拟物经典）及浅色/深色/跟随系统即时切换。"
     ]
   }
 ]

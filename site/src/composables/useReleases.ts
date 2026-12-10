@@ -104,7 +104,7 @@ async function fetchLatestReleases() {
   }
 
   try {
-    const res = await fetch(`https://api.github.com/repos/${REPO_SLUG}/releases?per_page=20`, {
+    const res = await fetch(`https://api.github.com/repos/${REPO_SLUG}/releases?per_page=30`, {
       headers: { Accept: 'application/vnd.github+json' },
     });
     if (!res.ok) return;
