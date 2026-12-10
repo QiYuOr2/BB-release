@@ -6,11 +6,25 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const ssrDir = path.join(rootDir, 'dist-ssr');
+const releasesFile = path.join(rootDir, 'src/data/releases.json');
 
 function normalizeSiteUrl(raw) {
-  const fallback = 'https://qiyuor2.github.io/BB-release/';
+  const fallback = 'https://bb.qiyuor2.me/';
   const val = (raw || fallback).trim();
   return val.endsWith('/') ? val : `${val}/`;
+}
+
+async function readLatestVersion() {
+  try {
+    const raw = await fs.readFile(releasesFile, 'utf-8');
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed[0]?.tag) {
+      return String(parsed[0].tag).replace(/^v/, '');
+    }
+  } catch {
+    // ignore
+  }
+  return null;
 }
 
 async function main() {
@@ -23,7 +37,14 @@ async function main() {
   const appHtml = await render();
 
   let html = template.replace('<!--ssr-outlet-->', appHtml);
-  html = html.replaceAll('https://qiyuor2.github.io/BB-release/', siteUrl);
+  html = html
+    .replaceAll('https://bb.qiyuor2.me/', siteUrl)
+    .replaceAll('https://qiyuor2.github.io/BB-release/', siteUrl);
+
+  const latestVersion = await readLatestVersion();
+  if (latestVersion) {
+    html = html.replace(/"softwareVersion":\s*"[^"]+"/, `"softwareVersion": "${latestVersion}"`);
+  }
 
   await fs.writeFile(templatePath, html, 'utf-8');
   await fs.writeFile(path.join(distDir, '404.html'), html, 'utf-8');
