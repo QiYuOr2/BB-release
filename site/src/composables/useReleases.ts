@@ -22,7 +22,7 @@ interface GitHubRelease {
   assets?: GitHubAsset[];
 }
 
-const CACHE_KEY = 'bb-releases-cache-v1';
+const CACHE_KEY = 'bb-releases-cache-v2';
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
 const releases = ref<ReleaseEntry[]>(FALLBACK_RELEASES);
@@ -34,14 +34,88 @@ function inferSeries(tag: string): Exclude<ReleaseSeries, 'all'> {
   return 'v0.3';
 }
 
-function parseHighlights(body?: string): string[] {
-  if (!body) return [];
-  const lines = body
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => /^[-*•]\s+/.test(l))
-    .map((l) => l.replace(/^[-*•]\s+/, '').replace(/`([^`]+)`/g, '$1'));
-  return lines.slice(0, 4);
+function cleanInlineMarkdown(text: string): string {
+  return text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .trim();
+}
+
+function stripTrailingColon(text: string): string {
+  return text.replace(/[：:]\s*$/, '').trim();
+}
+
+function extractChangelogSection(body?: string): string {
+  if (!body) return '';
+  const lines = body.split(/\r?\n/);
+  const headingIdx = lines.findIndex((l) =>
+    /^#{2,3}\s*(更新内容|更新日志|What's Changed)/i.test(l.trim()),
+  );
+  const start = headingIdx >= 0 ? headingIdx + 1 : 0;
+  const collected: string[] = [];
+  for (let i = start; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    if (/^#{2,3}\s+/.test(trimmed)) break;
+    collected.push(lines[i]);
+  }
+  return collected.join('\n');
+}
+
+function parseReleaseNotes(body?: string): { headline: string; highlights: string[] } {
+  const section = extractChangelogSection(body);
+  if (!section) return { headline: '', highlights: [] };
+
+  const groups: { title: string; children: string[] }[] = [];
+  for (const rawLine of section.split(/\r?\n/)) {
+    const topMatch = rawLine.match(/^[-*•]\s+(.+)$/);
+    if (topMatch) {
+      groups.push({
+        title: cleanInlineMarkdown(topMatch[1]),
+        children: [],
+      });
+      continue;
+    }
+    const subMatch = rawLine.match(/^\s+[-*•]\s+(.+)$/);
+    if (subMatch) {
+      const child = cleanInlineMarkdown(subMatch[1]);
+      if (groups.length > 0) {
+        groups[groups.length - 1].children.push(child);
+      } else {
+        groups.push({ title: child, children: [] });
+      }
+    }
+  }
+
+  if (groups.length === 0) return { headline: '', highlights: [] };
+
+  const firstTitle = stripTrailingColon(groups[0].title);
+  const headline = firstTitle.split(/[。；;]/)[0].slice(0, 64);
+  const highlights: string[] = [];
+
+  groups.forEach((group, idx) => {
+    const cleanTitle = stripTrailingColon(group.title);
+    if (group.children.length === 0) {
+      if (idx === 0 && cleanTitle === headline && groups.length > 1) return;
+      highlights.push(cleanTitle);
+      return;
+    }
+    if (idx === 0) {
+      for (const child of group.children) {
+        highlights.push(child);
+      }
+    } else {
+      highlights.push(`${cleanTitle}：${group.children[0]}`);
+      for (let i = 1; i < group.children.length; i++) {
+        highlights.push(group.children[i]);
+      }
+    }
+  });
+
+  return {
+    headline,
+    highlights: highlights.slice(0, 4),
+  };
 }
 
 function mapGitHubRelease(raw: GitHubRelease): ReleaseEntry {
@@ -49,12 +123,11 @@ function mapGitHubRelease(raw: GitHubRelease): ReleaseEntry {
   const assets = raw.assets ?? [];
   const installer = assets.find((a) => /^bb-setup-.*\.exe$/i.test(a.name));
   const hasDelta = assets.some((a) => a.name.endsWith('.delta'));
-  const parsedHighlights = parseHighlights(raw.body);
-  const highlights = parsedHighlights.length > 0 ? parsedHighlights : (existing?.highlights ?? []);
+  const parsed = parseReleaseNotes(raw.body);
+  const highlights =
+    parsed.highlights.length > 0 ? parsed.highlights : (existing?.highlights ?? []);
 
-  const headline =
-    existing?.headline ??
-    (highlights[0] ? highlights[0].split(/[：:。；;]/)[0].slice(0, 40) : raw.name || raw.tag_name);
+  const headline = parsed.headline || existing?.headline || raw.name || raw.tag_name;
 
   const installerName =
     installer?.name ??
