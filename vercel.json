@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "gh-pages": false
+    }
+  },
   "installCommand": "npx --yes pnpm@10.12.1 --dir site install --frozen-lockfile || npx --yes pnpm@10.12.1 --dir site install --no-frozen-lockfile",
   "buildCommand": "npx --yes pnpm@10.12.1 --dir site build",
   "outputDirectory": "site/dist",
