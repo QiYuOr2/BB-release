@@ -2355,9 +2355,14 @@ function checkUpdateDemo() {
                   </div>
                   <input
                     v-model="notifyTarget"
-                    :type="notifyShowSecret ? 'text' : 'password'"
+                    type="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    data-1p-ignore="true"
+                    data-lpignore="true"
                     :placeholder="currentNotifyChannelMeta.placeholder"
                     class="bb-notify-input"
+                    :class="{ 'is-masked': !notifyShowSecret }"
                   />
                   <span class="bb-notify-hint">
                     仅保存在本机配置中，不会写入运行日志或随方案、诊断包导出。

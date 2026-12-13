@@ -3666,6 +3666,10 @@ code {
   box-sizing: border-box;
 }
 
+.bb-notify-input.is-masked {
+  -webkit-text-security: disc;
+}
+
 .bb-notify-input:focus {
   border-color: var(--line-strong);
   background: var(--bg-canvas);
