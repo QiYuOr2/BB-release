@@ -218,7 +218,7 @@ export const CAPABILITIES: CapabilityItem[] = [
     lead: '',
     bullets: [
       '1–N 动态回合，实时推演多次换人、退场与全从者分支变色技能',
-      '纯 Go 实时识别指令卡暴击率、弱点克制与同从者 EX 连携',
+      '实时识别指令卡暴击率、弱点克制与同从者 EX 连携',
       '有序出卡策略引擎，支持全局默认与每回合独立策略组合',
     ],
   },
@@ -240,7 +240,7 @@ export const CAPABILITIES: CapabilityItem[] = [
     lead: '',
     bullets: [
       '支持 Webhook 及 Server酱、Bark、飞书、钉钉等远程推送',
-      '纯 Go 无 CGO 原生 Windows 端，内置识图模板开箱即用',
+      '轻量原生 Windows 客户端，内置识图模板开箱即用',
       '三套深浅主题、窗口动画指针、刷本效率统计与增量自动更新',
     ],
   },
