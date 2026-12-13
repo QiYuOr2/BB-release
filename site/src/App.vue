@@ -107,10 +107,10 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
       <section class="hero-section">
         <div class="container">
           <div class="hero-copy">
-            <h1 class="hero-title">FGO 自动刷本工具</h1>
+            <h1 class="hero-title">FGO 自动刷本脚本</h1>
             <p class="hero-desc">
-              轻量原生 Windows 桌面端。内置 Chaldea 编队库，支持 1–N
-              动态回合换人推演、进本校验、清自由本与多模拟器高速接入。
+              免费开源的 Windows 电脑端 FGO 脚本，连上雷电或 MuMu 模拟器就能挂机周回。内置 Chaldea
+              编队库，支持自动换队核验、多回合换人、清自由本和日常合果。
             </p>
 
             <div class="hero-cta-row">
@@ -286,7 +286,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
       <div class="container footer-inner">
         <div class="footer-left">
           <img :src="rootAsset('logo.svg')" alt="BB" width="16" height="16" />
-          <span>BB · © 2026 QiYuOr2</span>
+          <span>BB © 2026 QiYuOr2</span>
         </div>
         <div class="footer-links">
           <a href="https://github.com/QiYuOr2/BB-release" target="_blank" rel="noopener noreferrer">

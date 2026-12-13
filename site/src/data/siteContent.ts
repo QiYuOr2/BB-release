@@ -229,8 +229,8 @@ export const CAPABILITIES: CapabilityItem[] = [
     lead: '',
     bullets: [
       '雷电 / MuMu / ADB 一键启动游戏，自动跳过开屏、公告与登录弹窗',
-      '自动吃苹果、满羁绊停机、余体合青铜果实与一键清未首通自由本',
-      '防封随机偏移、断线重连与防休眠，支持完成后关游戏、休眠或关机',
+      '自动吃苹果、满羁绊停止、清未首通自由本，日常支持合青铜果实与剧情池免费抽',
+      '防封随机偏移、断线重连与防休眠，刷完后可自动关游戏、关模拟器、休眠或关机',
     ],
   },
   {
@@ -284,30 +284,36 @@ export const CHANNELS: ChannelRow[] = [
 export const FAQS: FaqItem[] = [
   {
     index: '01',
-    question: '首次运行弹出 Windows SmartScreen 提示怎么办？',
+    question: 'BB 这款 FGO 脚本支持哪些服务器和模拟器？',
     answer:
-      '个人免费项目未购买商业代码签名证书，Windows 首次运行可能弹窗拦截。确认安装包来自 GitHub 官方 Releases（可核对 SHA256SUMS）后，点击「更多信息」→「仍要运行」即可。',
+      '支持在 Windows 电脑上通过雷电模拟器、MuMu 模拟器、ADB 或普通窗口运行，覆盖 FGO 国服（BGO）和日服。日常周回、自动吃苹果、清未首通自由本、合成青铜果实和剧情池每日免费抽都能用。',
   },
   {
     index: '02',
-    question: '四种设备通道怎么选？',
+    question: '和手机端 FGA 或以前的 BBchannel 有什么区别？',
     answer:
-      'MuMu 与雷电用户优先选对应高速接口（其中 MuMu 高速与 ADB 支持卡死自动重启）。各通道独立运行，连接失败会在日志直接报错，不会静默切换。',
+      'BB 是直接在 Windows 电脑上跑的原生 FGO 脚本，不依赖手机无障碍权限，连雷电或 MuMu 模拟器高速接口截屏更稳也更快。如果你以前用过 BBchannel，在自动战斗页点「导入」选择 scripts_settings.json 或 settings/*.json 就能直接把编队、礼装和回合动作转过来。',
   },
   {
     index: '03',
-    question: '之前的 BBchannel 配置能直接用吗？',
+    question: '首次运行弹出 Windows SmartScreen 提示怎么办？',
     answer:
-      '可以。在自动战斗页顶部点击「导入」，选择 scripts_settings.json 或 settings/*.json 即可自动转换编队、礼装与回合动作。',
+      '个人免费项目没有买商业代码签名证书，Windows 第一次打开可能会弹窗拦一下。确认安装包是从 GitHub 官方 Releases 下的（可以核对 SHA256SUMS），点「更多信息」→「仍要运行」就行。',
   },
   {
     index: '04',
-    question: '客户端如何更新？',
+    question: '四种设备通道怎么选？',
     answer:
-      '在「设置 → 关于 BB」点击「检查更新」即可原地升级，相邻版本间通过约 400-650 KB 的增量包完成更新。',
+      '用 MuMu 或雷电模拟器的直接选对应高速接口就行，其中 MuMu 高速和 ADB 支持卡死自动重启。各通道相互独立，连不上会在日志里直接报错，不会偷偷切通道。',
   },
   {
     index: '05',
+    question: '客户端怎么更新？',
+    answer:
+      '在「设置 → 关于 BB」点「检查更新」就能原地升级，相邻版本会走大约 400-650 KB 的增量包，不用每次重新下完整安装包。',
+  },
+  {
+    index: '06',
     question: '免责声明',
     answer:
       '本软件完全免费，仅作自动化测试与编程交流学习之用，切勿用作商业用途；请在学习完成后自行删除，若有违犯，后果自负。',
