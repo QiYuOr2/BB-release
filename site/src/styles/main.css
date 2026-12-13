@@ -386,30 +386,44 @@ code {
 
 .bb-win-nav {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   height: 100%;
-  width: 300px;
+  padding-bottom: 1px;
 }
 
 .bb-win-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 12px;
   border: 0;
+  border-radius: var(--radius-btn);
   background: transparent;
   color: var(--text-secondary);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  padding: 0 8px;
-  transition: color 120ms ease;
+  transition:
+    color 120ms ease,
+    background 120ms ease,
+    transform 100ms ease;
 }
 
 .bb-win-tab:hover {
+  background: var(--bg-hover);
   color: var(--text-primary);
+}
+
+.bb-win-tab:active {
+  transform: scale(0.96);
 }
 
 .bb-win-tab.active {
   color: var(--text-primary);
-  font-weight: 600;
 }
 
 .bb-win-tab-bar {
@@ -418,7 +432,9 @@ code {
   left: 0;
   height: 2px;
   background: var(--accent-brand);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 200ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
