@@ -850,25 +850,96 @@ const watchdogTimeout = ref(90);
 const chaldeaMirror = ref<'global' | 'cn'>('global');
 const updateCheckMsg = ref('');
 
-// 远程通知弹窗演示状态
+// 远程通知弹窗演示状态（1:1 对齐 internal/app/notify.go）
+type NotifyChannelId =
+  | 'webhook'
+  | 'serverchan'
+  | 'bark'
+  | 'pushplus'
+  | 'feishu'
+  | 'dingtalk'
+  | 'discord';
+
 const showNotifyModal = ref(false);
 const notifyEnabled = ref(true);
-const notifyChannel = ref<'feishu' | 'dingtalk' | 'bark' | 'serverchan' | 'discord' | 'webhook'>('feishu');
+const notifyChannel = ref<NotifyChannelId>('feishu');
+const notifyShowSecret = ref(false);
+const notifyTarget = ref('https://open.feishu.cn/open-apis/bot/v2/hook/demo-token-xxxxxxxx');
+const notifyTemplate = ref('{"title":"{{title}}","body":"{{body}}"}');
+const notifyTestSent = ref(false);
 const notifyEvents = ref({ done: true, error: true, teamVerify: true, maxBond: true });
-const NOTIFY_CHANNELS: { id: typeof notifyChannel.value; label: string }[] = [
-  { id: 'feishu', label: '飞书' },
-  { id: 'dingtalk', label: '钉钉' },
-  { id: 'bark', label: 'Bark' },
-  { id: 'serverchan', label: 'Server酱' },
-  { id: 'discord', label: 'Discord' },
-  { id: 'webhook', label: 'Webhook' },
+
+const NOTIFY_CHANNELS: {
+  id: NotifyChannelId;
+  label: string;
+  targetLabel: string;
+  placeholder: string;
+  needsTemplate?: boolean;
+}[] = [
+  {
+    id: 'webhook',
+    label: '通用',
+    targetLabel: 'Webhook 地址',
+    placeholder: 'https://example.com/webhook',
+    needsTemplate: true,
+  },
+  {
+    id: 'serverchan',
+    label: 'Server酱',
+    targetLabel: 'SendKey',
+    placeholder: 'SCTxxxxxxxxxxxxxxxx',
+  },
+  {
+    id: 'bark',
+    label: 'Bark',
+    targetLabel: 'Bark 推送地址 / Device Key',
+    placeholder: 'https://api.day.app/your_key',
+  },
+  {
+    id: 'pushplus',
+    label: 'PushPlus',
+    targetLabel: 'PushPlus Token',
+    placeholder: '输入 PushPlus Token',
+  },
+  {
+    id: 'feishu',
+    label: '飞书',
+    targetLabel: '飞书机器人 Webhook 地址',
+    placeholder: 'https://open.feishu.cn/open-apis/bot/v2/hook/...',
+  },
+  {
+    id: 'dingtalk',
+    label: '钉钉',
+    targetLabel: '钉钉机器人 Webhook 地址',
+    placeholder: 'https://oapi.dingtalk.com/robot/send?access_token=...',
+  },
+  {
+    id: 'discord',
+    label: 'Discord',
+    targetLabel: 'Discord Webhook 地址',
+    placeholder: 'https://discord.com/api/webhooks/...',
+  },
 ];
+
+const currentNotifyChannelMeta = computed(
+  () => NOTIFY_CHANNELS.find((c) => c.id === notifyChannel.value) ?? NOTIFY_CHANNELS[0],
+);
+
 const notifySummary = computed(() => {
   if (!notifyEnabled.value) return '未启用';
-  const ch = NOTIFY_CHANNELS.find((c) => c.id === notifyChannel.value)?.label ?? '飞书';
+  const ch = currentNotifyChannelMeta.value.label;
   const cnt = Object.values(notifyEvents.value).filter(Boolean).length;
   return `${ch} · ${cnt} 项`;
 });
+
+function selectNotifyChannel(id: NotifyChannelId) {
+  notifyChannel.value = id;
+  notifyTestSent.value = false;
+}
+
+function sendTestNotifyDemo() {
+  notifyTestSent.value = true;
+}
 
 function stepMaxRunMinutes(delta: number) {
   maxRunMinutes.value = Math.max(0, Math.min(720, maxRunMinutes.value + delta));
@@ -1977,77 +2048,132 @@ function checkUpdateDemo() {
             </div>
           </div>
 
-          <!-- 远程通知配置演示浮层 -->
+          <!-- 远程通知配置浮层（1:1 对齐实机 internal/app/notify.go） -->
           <div
             v-if="showNotifyModal"
             class="bb-modal-backdrop"
             @click.self="showNotifyModal = false"
           >
             <div class="bb-modal-card bb-notify-modal">
-              <div class="bb-modal-head">
-                <span class="bb-pane-label">远程通知设置</span>
-                <button type="button" class="bb-queue-del" @click="showNotifyModal = false">
-                  <X :size="14" />
-                </button>
+              <div class="bb-notify-head">
+                <div class="bb-notify-title-col">
+                  <strong class="bb-notify-title">远程通知</strong>
+                  <span class="bb-notify-subtitle">
+                    离开电脑挂机时，通过 Webhook 推送刷本结果与异常提醒
+                  </span>
+                </div>
+                <label class="bb-led-label">
+                  <input v-model="notifyEnabled" type="checkbox" class="sr-only" />
+                  <span class="bb-switch" :class="{ on: notifyEnabled }" />
+                </label>
               </div>
-              <div class="bb-notify-body">
-                <div class="bb-field-row">
-                  <span class="bb-field-label">启用远程推送</span>
-                  <label class="bb-led-label">
-                    <input v-model="notifyEnabled" type="checkbox" class="sr-only" />
-                    <span class="bb-switch sm" :class="{ on: notifyEnabled }" />
-                  </label>
+
+              <div class="bb-notify-form">
+                <div class="bb-notify-section">
+                  <span class="bb-notify-label">推送渠道</span>
+                  <div class="bb-notify-chips">
+                    <button
+                      v-for="ch in NOTIFY_CHANNELS"
+                      :key="ch.id"
+                      type="button"
+                      class="bb-solid-chip"
+                      :class="{ active: notifyChannel === ch.id }"
+                      @click="selectNotifyChannel(ch.id)"
+                    >
+                      {{ ch.label }}
+                    </button>
+                  </div>
                 </div>
-                <div class="bb-notify-chs">
-                  <button
-                    v-for="ch in NOTIFY_CHANNELS"
-                    :key="ch.id"
-                    type="button"
-                    class="bb-chip-btn"
-                    :class="{ active: notifyChannel === ch.id }"
-                    @click="notifyChannel = ch.id"
-                  >
-                    {{ ch.label }}
-                  </button>
+
+                <div class="bb-notify-section">
+                  <div class="bb-notify-label-row">
+                    <span class="bb-notify-label">{{ currentNotifyChannelMeta.targetLabel }}</span>
+                    <button
+                      type="button"
+                      class="bb-mini-btn"
+                      @click="notifyShowSecret = !notifyShowSecret"
+                    >
+                      {{ notifyShowSecret ? '隐藏' : '显示' }}
+                    </button>
+                  </div>
+                  <input
+                    v-model="notifyTarget"
+                    :type="notifyShowSecret ? 'text' : 'password'"
+                    :placeholder="currentNotifyChannelMeta.placeholder"
+                    class="bb-notify-input"
+                  />
+                  <span class="bb-notify-hint">
+                    仅保存在本机配置中，不会写入运行日志或随方案、诊断包导出。
+                  </span>
                 </div>
-                <div class="bb-notify-ev-grid">
-                  <label class="bb-cb-row">
-                    <input v-model="notifyEvents.done" type="checkbox" class="sr-only" />
-                    <span class="bb-cb-box" :class="{ checked: notifyEvents.done }">
-                      <svg v-if="notifyEvents.done" viewBox="0 0 12 12" width="10" height="10" fill="none">
-                        <path d="M2.4 6.2L4.9 8.6L9.6 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    </span>
-                    <span>刷本完成</span>
-                  </label>
-                  <label class="bb-cb-row">
-                    <input v-model="notifyEvents.error" type="checkbox" class="sr-only" />
-                    <span class="bb-cb-box" :class="{ checked: notifyEvents.error }">
-                      <svg v-if="notifyEvents.error" viewBox="0 0 12 12" width="10" height="10" fill="none">
-                        <path d="M2.4 6.2L4.9 8.6L9.6 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    </span>
-                    <span>异常停机</span>
-                  </label>
-                  <label class="bb-cb-row">
-                    <input v-model="notifyEvents.teamVerify" type="checkbox" class="sr-only" />
-                    <span class="bb-cb-box" :class="{ checked: notifyEvents.teamVerify }">
-                      <svg v-if="notifyEvents.teamVerify" viewBox="0 0 12 12" width="10" height="10" fill="none">
-                        <path d="M2.4 6.2L4.9 8.6L9.6 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    </span>
-                    <span>编队校验失败</span>
-                  </label>
-                  <label class="bb-cb-row">
-                    <input v-model="notifyEvents.maxBond" type="checkbox" class="sr-only" />
-                    <span class="bb-cb-box" :class="{ checked: notifyEvents.maxBond }">
-                      <svg v-if="notifyEvents.maxBond" viewBox="0 0 12 12" width="10" height="10" fill="none">
-                        <path d="M2.4 6.2L4.9 8.6L9.6 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    </span>
-                    <span>满羁绊停止</span>
-                  </label>
+
+                <div v-if="currentNotifyChannelMeta.needsTemplate" class="bb-notify-section">
+                  <div class="bb-notify-label-row">
+                    <span class="bb-notify-label">JSON 请求模板</span>
+                    <span class="bb-notify-hint">占位符：&#123;&#123;title&#125;&#125; / &#123;&#123;body&#125;&#125;</span>
+                  </div>
+                  <input
+                    v-model="notifyTemplate"
+                    type="text"
+                    class="bb-notify-input"
+                  />
                 </div>
+
+                <div class="bb-notify-section">
+                  <span class="bb-notify-label">触发事件</span>
+                  <div class="bb-notify-chips">
+                    <button
+                      type="button"
+                      class="bb-solid-chip"
+                      :class="{ active: notifyEvents.done }"
+                      @click="notifyEvents.done = !notifyEvents.done"
+                    >
+                      刷本完成
+                    </button>
+                    <button
+                      type="button"
+                      class="bb-solid-chip"
+                      :class="{ active: notifyEvents.error }"
+                      @click="notifyEvents.error = !notifyEvents.error"
+                    >
+                      异常停机
+                    </button>
+                    <button
+                      type="button"
+                      class="bb-solid-chip"
+                      :class="{ active: notifyEvents.teamVerify }"
+                      @click="notifyEvents.teamVerify = !notifyEvents.teamVerify"
+                    >
+                      编队校验失败
+                    </button>
+                    <button
+                      type="button"
+                      class="bb-solid-chip"
+                      :class="{ active: notifyEvents.maxBond }"
+                      @click="notifyEvents.maxBond = !notifyEvents.maxBond"
+                    >
+                      满羁绊停止
+                    </button>
+                  </div>
+                </div>
+
+                <div v-if="notifyTestSent" class="bb-notify-banner">
+                  <strong>已发送</strong>
+                  <span>测试通知已发送</span>
+                </div>
+              </div>
+
+              <div class="bb-notify-foot">
+                <button type="button" class="bb-mini-btn" @click="sendTestNotifyDemo">
+                  发送测试通知
+                </button>
+                <button
+                  type="button"
+                  class="bb-notify-done-btn"
+                  @click="showNotifyModal = false"
+                >
+                  完成
+                </button>
               </div>
             </div>
           </div>
