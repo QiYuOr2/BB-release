@@ -130,6 +130,36 @@ const TOP_TABS: { id: TopTabId; label: string }[] = [
 const activeTab = ref<TopTabId>('battle');
 const activeTabIndex = computed(() => TOP_TABS.findIndex((t) => t.id === activeTab.value));
 const isRunning = ref(false);
+const runMenuOpen = ref(false);
+const dailyLaunchGame = ref(false);
+const dailyCraftBlueApple = ref(true);
+const dailyFreeSummon = ref(false);
+const dailyCheckedCount = computed(
+  () =>
+    (dailyLaunchGame.value ? 1 : 0) +
+    (dailyCraftBlueApple.value ? 1 : 0) +
+    (dailyFreeSummon.value ? 1 : 0),
+);
+
+function runDailyRoutineDemo() {
+  if (dailyCheckedCount.value === 0) return;
+  runMenuOpen.value = false;
+  const steps: string[] = [];
+  if (dailyLaunchGame.value) steps.push('启动进游戏');
+  if (dailyCraftBlueApple.value) steps.push('合成青铜果实');
+  if (dailyFreeSummon.value) steps.push('剧情池免费召唤');
+  if (dailyLaunchGame.value) {
+    deviceConnected.value = true;
+    connectedDeviceMode.value = deviceMode.value;
+  }
+  logsData.value.unshift({
+    time: '2026-12-13 13:15:08',
+    tag: '任务',
+    tone: 'live',
+    text: `日常流程已完成：${steps.join(' → ')}`,
+  });
+  activeTab.value = 'logs';
+}
 
 // ============================================================================
 // Tab 1: 自动战斗（对齐 internal/app/battlepage.go）
@@ -339,7 +369,9 @@ const PRESET_TEAMS: {
   },
 ];
 
-const schemeName = ref('未命名方案');
+const activePresetId = ref(PRESET_TEAMS[0].id);
+const schemeName = ref(PRESET_TEAMS[0].name);
+const showPresetMenu = ref(false);
 const slots = ref<ServantSlot[]>(PRESET_TEAMS[0].slots.map((s) => ({ ...s })));
 const orderChanged = ref(false);
 const showChaldeaModal = ref(false);
@@ -609,10 +641,12 @@ function enemyTargetLabel(n: number) {
 function applyPresetTeam(presetId: string) {
   const found = PRESET_TEAMS.find((p) => p.id === presetId);
   if (!found) return;
+  activePresetId.value = found.id;
   slots.value = found.slots.map((s) => ({ ...s }));
   schemeName.value = found.name;
   orderChanged.value = false;
   showChaldeaModal.value = false;
+  showPresetMenu.value = false;
 }
 
 const filteredPresets = computed(() => {
@@ -649,6 +683,7 @@ const DEVICE_MODES: {
 ];
 
 const deviceMode = ref<DeviceModeKey>('ld');
+const connectedDeviceMode = ref<DeviceModeKey>('ld');
 const deviceConnected = ref(true);
 const probeMsg = ref('');
 const ldInstallDir = ref('D:\\leidian\\LDPlayer9');
@@ -663,21 +698,31 @@ const win32Title = ref('雷电模拟器');
 const currentDeviceMode = computed(
   () => DEVICE_MODES.find((m) => m.key === deviceMode.value) ?? DEVICE_MODES[0],
 );
+const activeConnectedMode = computed(
+  () => DEVICE_MODES.find((m) => m.key === connectedDeviceMode.value) ?? DEVICE_MODES[0],
+);
+const canLaunchGame = computed(() => deviceMode.value !== 'win32');
 
 function selectDeviceMode(key: DeviceModeKey) {
   if (deviceMode.value === key) return;
   deviceMode.value = key;
-  deviceConnected.value = false;
   probeMsg.value = '';
 }
 
 function probeDevice(connect: boolean) {
   if (connect) {
     deviceConnected.value = true;
+    connectedDeviceMode.value = deviceMode.value;
     probeMsg.value = `${currentDeviceMode.value.name} 已建立连接（1280×720）`;
   } else {
     probeMsg.value = `检测通过：${currentDeviceMode.value.name} 可正常抓图与输入`;
   }
+}
+
+function launchGameDemo() {
+  deviceConnected.value = true;
+  connectedDeviceMode.value = deviceMode.value;
+  probeMsg.value = `已通过 ${currentDeviceMode.value.name} 启动游戏并跳过开屏/公告直达主界面`;
 }
 
 // ============================================================================
@@ -689,6 +734,7 @@ const OVERFLOW_LOG_TAGS = ['令咒', '编队', '编排', '配置', '设备', '�
 const logFilter = ref('全部');
 const logOverflowOpen = ref(false);
 const autoScroll = ref(true);
+const statsExpanded = ref(true);
 
 const activeOverflowTag = computed(() =>
   OVERFLOW_LOG_TAGS.includes(logFilter.value) ? logFilter.value : '',
@@ -710,10 +756,16 @@ interface SampleLog {
 
 const logsData = ref<SampleLog[]>([
   {
-    time: '2026-12-09 22:49:36',
-    tag: '系统',
+    time: '2026-12-13 13:05:12',
+    tag: '任务',
+    tone: 'live',
+    text: '日常流程已完成：启动进游戏 → 合成青铜果实 → 剧情池免费召唤',
+  },
+  {
+    time: '2026-12-13 13:04:48',
+    tag: '操作',
     tone: 'brand',
-    text: '就绪：请先配置出战编队或在设备连接页连接模拟器',
+    text: '已二次校验免费召唤确认弹窗，点击「决定」执行召唤并停留在结果页',
   },
   {
     time: '2026-12-09 21:24:10',
@@ -785,14 +837,42 @@ function selectLogFilter(tag: string) {
 // ============================================================================
 const themeModeChoice = ref<'light' | 'dark' | 'system'>(colorMode.value);
 const customCursor = ref(true);
-const minToTray = ref(false);
+const minToTray = ref(true);
 const maxBondStop = ref(true);
 const speedupSkill = ref(true);
+const autoCraftBlueApple = ref(false);
+const postAction = ref<'none' | 'close_game' | 'sleep' | 'shutdown'>('none');
+const preventSleep = ref(true);
+const maxRunMinutes = ref(0);
 const antiBanRandom = ref(true);
 const stuckRestart = ref(false);
 const watchdogTimeout = ref(90);
 const chaldeaMirror = ref<'global' | 'cn'>('global');
 const updateCheckMsg = ref('');
+
+// 远程通知弹窗演示状态
+const showNotifyModal = ref(false);
+const notifyEnabled = ref(true);
+const notifyChannel = ref<'feishu' | 'dingtalk' | 'bark' | 'serverchan' | 'discord' | 'webhook'>('feishu');
+const notifyEvents = ref({ done: true, error: true, teamVerify: true, maxBond: true });
+const NOTIFY_CHANNELS: { id: typeof notifyChannel.value; label: string }[] = [
+  { id: 'feishu', label: '飞书' },
+  { id: 'dingtalk', label: '钉钉' },
+  { id: 'bark', label: 'Bark' },
+  { id: 'serverchan', label: 'Server酱' },
+  { id: 'discord', label: 'Discord' },
+  { id: 'webhook', label: 'Webhook' },
+];
+const notifySummary = computed(() => {
+  if (!notifyEnabled.value) return '未启用';
+  const ch = NOTIFY_CHANNELS.find((c) => c.id === notifyChannel.value)?.label ?? '飞书';
+  const cnt = Object.values(notifyEvents.value).filter(Boolean).length;
+  return `${ch} · ${cnt} 项`;
+});
+
+function stepMaxRunMinutes(delta: number) {
+  maxRunMinutes.value = Math.max(0, Math.min(720, maxRunMinutes.value + delta));
+}
 
 function onSelectThemeStyle(id: ThemeStyleId, ev: MouseEvent) {
   setStyle(id, ev);
@@ -828,7 +908,7 @@ function checkUpdateDemo() {
           <span class="bb-win-title">BB</span>
           <button type="button" class="bb-win-status" @click="activeTab = 'device'">
             <span class="bb-win-dot" :class="{ off: !deviceConnected, running: isRunning }" />
-            <span>{{ isRunning ? '周回运行中' : currentDeviceMode.name }}</span>
+            <span>{{ isRunning ? '周回运行中' : deviceConnected ? activeConnectedMode.name : '未连接' }}</span>
           </button>
         </div>
 
@@ -854,20 +934,77 @@ function checkUpdateDemo() {
         </nav>
 
         <div class="bb-win-right">
-          <button
-            type="button"
-            class="bb-win-cta"
-            :class="{
-              'is-samurai': styleId === 'samurai',
-              'is-extra': styleId === 'extra',
-              'is-running': isRunning,
-            }"
-            @click="isRunning = !isRunning"
-          >
-            <Square v-if="isRunning" :size="11" />
-            <Play v-else :size="11" />
-            <span>{{ isRunning ? '停止' : '开始' }}</span>
-          </button>
+          <div class="bb-win-cta-wrap">
+            <div
+              class="bb-win-split"
+              :class="{
+                'is-samurai': styleId === 'samurai',
+                'is-extra': styleId === 'extra',
+                'is-running': isRunning,
+              }"
+            >
+              <button
+                type="button"
+                class="bb-win-cta-main"
+                @click="
+                  runMenuOpen = false;
+                  isRunning = !isRunning;
+                "
+              >
+                <Square v-if="isRunning" :size="11" />
+                <Play v-else :size="11" />
+                <span>{{ isRunning ? '停止' : '开始' }}</span>
+              </button>
+              <button
+                v-if="!isRunning"
+                type="button"
+                class="bb-win-cta-drop"
+                aria-label="展开日常一键流程菜单"
+                @click.stop="runMenuOpen = !runMenuOpen"
+              >
+                <ChevronDown :size="12" :class="{ rotated: runMenuOpen }" />
+              </button>
+            </div>
+
+            <div v-if="runMenuOpen && !isRunning" class="bb-daily-pop" @click.stop>
+              <label class="bb-cb-row">
+                <input v-model="dailyLaunchGame" type="checkbox" class="sr-only" />
+                <span class="bb-cb-box" :class="{ checked: dailyLaunchGame }">
+                  <svg v-if="dailyLaunchGame" viewBox="0 0 12 12" width="10" height="10" fill="none">
+                    <path d="M2.4 6.2L4.9 8.6L9.6 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span>连接并启动游戏</span>
+              </label>
+              <label class="bb-cb-row">
+                <input v-model="dailyCraftBlueApple" type="checkbox" class="sr-only" />
+                <span class="bb-cb-box" :class="{ checked: dailyCraftBlueApple }">
+                  <svg v-if="dailyCraftBlueApple" viewBox="0 0 12 12" width="10" height="10" fill="none">
+                    <path d="M2.4 6.2L4.9 8.6L9.6 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span>合成青铜果实</span>
+              </label>
+              <label class="bb-cb-row">
+                <input v-model="dailyFreeSummon" type="checkbox" class="sr-only" />
+                <span class="bb-cb-box" :class="{ checked: dailyFreeSummon }">
+                  <svg v-if="dailyFreeSummon" viewBox="0 0 12 12" width="10" height="10" fill="none">
+                    <path d="M2.4 6.2L4.9 8.6L9.6 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span>剧情池免费召唤</span>
+              </label>
+              <div class="bb-daily-sep" />
+              <button
+                type="button"
+                class="bb-daily-exec"
+                :disabled="dailyCheckedCount === 0"
+                @click="runDailyRoutineDemo"
+              >
+                {{ dailyCheckedCount > 0 ? `一键执行 (${dailyCheckedCount})` : '一键执行' }}
+              </button>
+            </div>
+          </div>
 
           <!-- WindowCaptionButtons: 26x26 + 13x13 kubai-icons-vue/line 矢量图标 -->
           <div class="bb-win-captions" aria-hidden="true">
@@ -879,7 +1016,13 @@ function checkUpdateDemo() {
       </div>
 
       <!-- 主内容区 -->
-      <div class="bb-win-body">
+      <div
+        class="bb-win-body"
+        @click="
+          runMenuOpen = false;
+          showPresetMenu = false;
+        "
+      >
         <!-- ==================== Tab 1: 自动战斗 ==================== -->
         <div v-if="activeTab === 'battle'" class="bb-battle-view">
           <div class="bb-battle-top">
@@ -892,12 +1035,30 @@ function checkUpdateDemo() {
                   </button>
                 </div>
                 <div class="bb-pane-head-r">
-                  <input
-                    v-model="schemeName"
-                    type="text"
-                    class="bb-scheme-input"
-                    aria-label="方案名称"
-                  />
+                  <div class="bb-preset-wrap" @click.stop>
+                    <button
+                      type="button"
+                      class="bb-scheme-select"
+                      @click="showPresetMenu = !showPresetMenu"
+                    >
+                      <span class="bb-scheme-label">{{ schemeName }}</span>
+                      <ChevronDown :size="11" />
+                    </button>
+                    <div v-if="showPresetMenu" class="bb-preset-pop">
+                      <div class="bb-overflow-title">本地刷本方案</div>
+                      <button
+                        v-for="p in PRESET_TEAMS"
+                        :key="p.id"
+                        type="button"
+                        class="bb-preset-opt"
+                        :class="{ active: activePresetId === p.id }"
+                        @click="applyPresetTeam(p.id)"
+                      >
+                        <span>{{ p.name }}</span>
+                        <span class="bb-preset-sub">{{ p.server }}</span>
+                      </button>
+                    </div>
+                  </div>
                   <button
                     type="button"
                     class="bb-mini-btn strong"
@@ -1316,11 +1477,19 @@ function checkUpdateDemo() {
               <div class="bb-sec-heading">
                 <span>{{ currentDeviceMode.name }}</span>
                 <div class="bb-sec-actions">
+                  <button
+                    v-if="canLaunchGame"
+                    type="button"
+                    class="bb-mini-btn strong"
+                    @click="launchGameDemo"
+                  >
+                    启动游戏
+                  </button>
                   <button type="button" class="bb-mini-btn" @click="probeDevice(false)">
                     检测连接
                   </button>
                   <button
-                    v-if="deviceConnected"
+                    v-if="deviceConnected && connectedDeviceMode === deviceMode"
                     type="button"
                     class="bb-mini-btn danger"
                     @click="
@@ -1386,7 +1555,7 @@ function checkUpdateDemo() {
                 </div>
                 <div class="bb-field-row">
                   <span class="bb-field-label muted">截图与操作后端</span>
-                  <span class="bb-readonly-pill">adb screencap / shell input</span>
+                  <span class="bb-readonly-pill">127.0.0.1:5037 原生帧缓冲 (framebuffer:)</span>
                 </div>
               </template>
 
@@ -1437,7 +1606,7 @@ function checkUpdateDemo() {
                 </span>
               </span>
               <span class="bb-pill-badge" :class="deviceConnected ? 'tone-live' : ''">
-                {{ deviceConnected ? `${currentDeviceMode.name} · 实例 #0` : '不切换通道' }}
+                {{ deviceConnected ? `当前活跃：${activeConnectedMode.name}` : '不切换通道' }}
               </span>
             </div>
           </div>
@@ -1493,8 +1662,31 @@ function checkUpdateDemo() {
                 <input v-model="autoScroll" type="checkbox" class="sr-only" />
                 <span class="bb-switch sm" :class="{ on: autoScroll }" />
               </label>
+              <button type="button" class="bb-mini-btn" @click="statsExpanded = !statsExpanded">
+                {{ statsExpanded ? '收起统计' : '效率统计' }}
+              </button>
+              <button type="button" class="bb-mini-btn">诊断包</button>
               <button type="button" class="bb-mini-btn">导出</button>
               <button type="button" class="bb-mini-btn" @click="logsData = []">清空</button>
+            </div>
+          </div>
+
+          <div v-if="statsExpanded" class="bb-stats-strip">
+            <div class="bb-stat-cell">
+              <span class="bb-stat-k">累计完成</span>
+              <strong class="bb-stat-v">128 场</strong>
+            </div>
+            <div class="bb-stat-cell">
+              <span class="bb-stat-k">平均单场</span>
+              <strong class="bb-stat-v">1m 42s</strong>
+            </div>
+            <div class="bb-stat-cell">
+              <span class="bb-stat-k">最快单场</span>
+              <strong class="bb-stat-v">1m 28s</strong>
+            </div>
+            <div class="bb-stat-cell">
+              <span class="bb-stat-k">当前方案</span>
+              <strong class="bb-stat-v">{{ schemeName }}</strong>
             </div>
           </div>
 
@@ -1509,11 +1701,11 @@ function checkUpdateDemo() {
           </div>
         </div>
 
-        <!-- ==================== Tab 4: 设置（1:1 对齐 pages.go settingsPage） ==================== -->
+        <!-- ==================== Tab 4: 设置（1:1 对齐 v0.5.2 settings_page.go） ==================== -->
         <div v-else class="bb-settings-page">
-          <!-- 左栏：外观与停止条件 -->
+          <!-- 左栏：外观与窗口 + 刷本行为 -->
           <div class="bb-set-left">
-            <div class="bb-sec-heading"><span>外观与停止条件</span></div>
+            <div class="bb-sec-heading"><span>外观与窗口</span></div>
 
             <div class="bb-style-cards">
               <button
@@ -1591,6 +1783,16 @@ function checkUpdateDemo() {
               </label>
             </div>
 
+            <div class="bb-sec-heading bb-sec-sub"><span>刷本行为</span></div>
+
+            <div class="bb-field-row">
+              <span class="bb-field-label">点击技能后点屏加速动画</span>
+              <label class="bb-led-label">
+                <input v-model="speedupSkill" type="checkbox" class="sr-only" />
+                <span class="bb-switch sm" :class="{ on: speedupSkill }" />
+              </label>
+            </div>
+
             <div class="bb-field-row">
               <span class="bb-field-label">从者满羁绊时自动停止</span>
               <label class="bb-led-label">
@@ -1600,24 +1802,96 @@ function checkUpdateDemo() {
             </div>
 
             <div class="bb-field-row">
-              <span class="bb-field-label">点击技能后点屏加速动画</span>
+              <span class="bb-field-label with-ico">
+                <span>结束后剩余体力合青铜果实</span>
+                <Info :size="13" class="bb-info-ico" />
+              </span>
               <label class="bb-led-label">
-                <input v-model="speedupSkill" type="checkbox" class="sr-only" />
-                <span class="bb-switch sm" :class="{ on: speedupSkill }" />
+                <input v-model="autoCraftBlueApple" type="checkbox" class="sr-only" />
+                <span class="bb-switch sm" :class="{ on: autoCraftBlueApple }" />
               </label>
             </div>
+
+            <div class="bb-field-row">
+              <span class="bb-field-label with-ico">
+                <span>结束后自动动作</span>
+                <Info :size="13" class="bb-info-ico" />
+              </span>
+              <div class="bb-seg-ctrl">
+                <button
+                  type="button"
+                  class="bb-seg-btn"
+                  :class="{ active: postAction === 'none' }"
+                  @click="postAction = 'none'"
+                >
+                  无
+                </button>
+                <button
+                  type="button"
+                  class="bb-seg-btn"
+                  :class="{ active: postAction === 'close_game' }"
+                  @click="postAction = 'close_game'"
+                >
+                  关游戏
+                </button>
+                <button
+                  type="button"
+                  class="bb-seg-btn"
+                  :class="{ active: postAction === 'sleep' }"
+                  @click="postAction = 'sleep'"
+                >
+                  休眠
+                </button>
+                <button
+                  type="button"
+                  class="bb-seg-btn"
+                  :class="{ active: postAction === 'shutdown' }"
+                  @click="postAction = 'shutdown'"
+                >
+                  关机
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="bb-field-row bb-field-clickable" @click="showNotifyModal = true">
+              <span class="bb-field-label">远程通知</span>
+              <span class="bb-notify-summary">
+                <span class="bb-notify-dot" :class="{ on: notifyEnabled }" />
+                <span>{{ notifySummary }}</span>
+                <span class="bb-notify-arrow">›</span>
+              </span>
+            </button>
           </div>
 
-          <!-- 右栏：稳定性与防封 + 独立「关于 BB」 -->
+          <!-- 右栏：运行与防封 + 数据源 + 关于 BB -->
           <div class="bb-set-right">
             <div class="bb-set-sec">
-              <div class="bb-sec-heading"><span>稳定性与防封</span></div>
+              <div class="bb-sec-heading"><span>运行与防封</span></div>
               <div class="bb-field-row">
                 <span class="bb-field-label">随机点击偏移与延时（防封）</span>
                 <label class="bb-led-label">
                   <input v-model="antiBanRandom" type="checkbox" class="sr-only" />
                   <span class="bb-switch sm" :class="{ on: antiBanRandom }" />
                 </label>
+              </div>
+              <div class="bb-field-row">
+                <span class="bb-field-label">刷本期间阻止系统休眠</span>
+                <label class="bb-led-label">
+                  <input v-model="preventSleep" type="checkbox" class="sr-only" />
+                  <span class="bb-switch sm" :class="{ on: preventSleep }" />
+                </label>
+              </div>
+              <div class="bb-field-row">
+                <span class="bb-field-label">最大运行时长上限</span>
+                <div class="bb-stepper">
+                  <button type="button" class="bb-step-btn" @click="stepMaxRunMinutes(-30)">
+                    <Minus :size="11" />
+                  </button>
+                  <span class="bb-step-val">{{ maxRunMinutes === 0 ? '不限' : `${maxRunMinutes} 分` }}</span>
+                  <button type="button" class="bb-step-btn" @click="stepMaxRunMinutes(30)">
+                    <Plus :size="11" />
+                  </button>
+                </div>
               </div>
               <div class="bb-field-row">
                 <span class="bb-field-label">卡死时允许自动重启游戏</span>
@@ -1638,28 +1912,32 @@ function checkUpdateDemo() {
                   </button>
                 </div>
               </div>
+            </div>
+
+            <div class="bb-set-sec bb-sec-border">
+              <div class="bb-sec-heading">
+                <span>数据源</span>
+                <button type="button" class="bb-mini-btn">清缓存</button>
+              </div>
               <div class="bb-field-row">
                 <span class="bb-field-label">Chaldea 编队源</span>
-                <div class="bb-field-ctrl">
-                  <div class="bb-seg-ctrl">
-                    <button
-                      type="button"
-                      class="bb-seg-btn"
-                      :class="{ active: chaldeaMirror === 'global' }"
-                      @click="chaldeaMirror = 'global'"
-                    >
-                      全球直连
-                    </button>
-                    <button
-                      type="button"
-                      class="bb-seg-btn"
-                      :class="{ active: chaldeaMirror === 'cn' }"
-                      @click="chaldeaMirror = 'cn'"
-                    >
-                      国内镜像
-                    </button>
-                  </div>
-                  <button type="button" class="bb-mini-btn">清缓存</button>
+                <div class="bb-seg-ctrl">
+                  <button
+                    type="button"
+                    class="bb-seg-btn"
+                    :class="{ active: chaldeaMirror === 'global' }"
+                    @click="chaldeaMirror = 'global'"
+                  >
+                    全球直连
+                  </button>
+                  <button
+                    type="button"
+                    class="bb-seg-btn"
+                    :class="{ active: chaldeaMirror === 'cn' }"
+                    @click="chaldeaMirror = 'cn'"
+                  >
+                    国内镜像
+                  </button>
                 </div>
               </div>
             </div>
@@ -1676,26 +1954,14 @@ function checkUpdateDemo() {
                     </button>
                   </div>
                   <div class="bb-field-row">
-                    <span class="bb-field-label">发布地址</span>
+                    <span class="bb-field-label">官网</span>
                     <a
                       :href="GITHUB_RELEASES_URL"
                       target="_blank"
                       rel="noopener noreferrer"
                       class="bb-ext-link"
                     >
-                      <span>BB-release</span>
-                      <ArrowUpRight :size="12" />
-                    </a>
-                  </div>
-                  <div class="bb-field-row">
-                    <span class="bb-field-label">作者主页</span>
-                    <a
-                      href="https://github.com/QiYuOr2"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="bb-ext-link"
-                    >
-                      <span>GitHub · QiYuOr2</span>
+                      <span>bb.qiyuor2.me</span>
                       <ArrowUpRight :size="12" />
                     </a>
                   </div>
@@ -1706,6 +1972,81 @@ function checkUpdateDemo() {
                 </div>
                 <div class="bb-disclaimer">
                   免责声明：此软件完全免费，仅作自动化测试与编程交流学习之用，切勿用作商业用途；请在学习完成后自行删除，若有违犯，后果自负。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 远程通知配置演示浮层 -->
+          <div
+            v-if="showNotifyModal"
+            class="bb-modal-backdrop"
+            @click.self="showNotifyModal = false"
+          >
+            <div class="bb-modal-card bb-notify-modal">
+              <div class="bb-modal-head">
+                <span class="bb-pane-label">远程通知设置</span>
+                <button type="button" class="bb-queue-del" @click="showNotifyModal = false">
+                  <X :size="14" />
+                </button>
+              </div>
+              <div class="bb-notify-body">
+                <div class="bb-field-row">
+                  <span class="bb-field-label">启用远程推送</span>
+                  <label class="bb-led-label">
+                    <input v-model="notifyEnabled" type="checkbox" class="sr-only" />
+                    <span class="bb-switch sm" :class="{ on: notifyEnabled }" />
+                  </label>
+                </div>
+                <div class="bb-notify-chs">
+                  <button
+                    v-for="ch in NOTIFY_CHANNELS"
+                    :key="ch.id"
+                    type="button"
+                    class="bb-chip-btn"
+                    :class="{ active: notifyChannel === ch.id }"
+                    @click="notifyChannel = ch.id"
+                  >
+                    {{ ch.label }}
+                  </button>
+                </div>
+                <div class="bb-notify-ev-grid">
+                  <label class="bb-cb-row">
+                    <input v-model="notifyEvents.done" type="checkbox" class="sr-only" />
+                    <span class="bb-cb-box" :class="{ checked: notifyEvents.done }">
+                      <svg v-if="notifyEvents.done" viewBox="0 0 12 12" width="10" height="10" fill="none">
+                        <path d="M2.4 6.2L4.9 8.6L9.6 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                    <span>刷本完成</span>
+                  </label>
+                  <label class="bb-cb-row">
+                    <input v-model="notifyEvents.error" type="checkbox" class="sr-only" />
+                    <span class="bb-cb-box" :class="{ checked: notifyEvents.error }">
+                      <svg v-if="notifyEvents.error" viewBox="0 0 12 12" width="10" height="10" fill="none">
+                        <path d="M2.4 6.2L4.9 8.6L9.6 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                    <span>异常停机</span>
+                  </label>
+                  <label class="bb-cb-row">
+                    <input v-model="notifyEvents.teamVerify" type="checkbox" class="sr-only" />
+                    <span class="bb-cb-box" :class="{ checked: notifyEvents.teamVerify }">
+                      <svg v-if="notifyEvents.teamVerify" viewBox="0 0 12 12" width="10" height="10" fill="none">
+                        <path d="M2.4 6.2L4.9 8.6L9.6 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                    <span>编队校验失败</span>
+                  </label>
+                  <label class="bb-cb-row">
+                    <input v-model="notifyEvents.maxBond" type="checkbox" class="sr-only" />
+                    <span class="bb-cb-box" :class="{ checked: notifyEvents.maxBond }">
+                      <svg v-if="notifyEvents.maxBond" viewBox="0 0 12 12" width="10" height="10" fill="none">
+                        <path d="M2.4 6.2L4.9 8.6L9.6 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                    <span>满羁绊停止</span>
+                  </label>
                 </div>
               </div>
             </div>
