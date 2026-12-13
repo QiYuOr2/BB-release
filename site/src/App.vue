@@ -160,7 +160,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
       <section id="features" class="section section-alt">
         <div class="container">
           <div class="section-head">
-            <h2 class="section-title">核心能力</h2>
+            <h2 class="section-title">特性</h2>
           </div>
 
           <div class="cap-grid">

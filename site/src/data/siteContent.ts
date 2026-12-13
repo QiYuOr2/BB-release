@@ -23,7 +23,7 @@ export interface WorkflowStage {
 
 export interface CapabilityItem {
   index: string;
-  icon: 'folder' | 'shuffle' | 'map' | 'sliders';
+  icon: 'folder' | 'shuffle' | 'sparkles' | 'map' | 'power' | 'sliders';
   title: string;
   lead: string;
   bullets: string[];
@@ -203,12 +203,12 @@ export const CAPABILITIES: CapabilityItem[] = [
   {
     index: '01',
     icon: 'folder',
-    title: 'Chaldea 编队库',
+    title: 'Chaldea 编队库与方案管理',
     lead: '',
     bullets: [
-      '国/日服活动、关卡、编队三级浏览',
-      '支持队伍 ID、分享链接与 Laplace 编码导入',
-      '全球直连 / 国内镜像切换，常用从者礼装置顶',
+      '内置 chaldea.center 国/日服活动与关卡三级浏览，支持 ID、分享链接与 Laplace 编码一键导入',
+      '本地多套刷本方案管理：新增、另存、搜索与原地重命名，隔离本机路径与全局设置',
+      '兼容导入 BBchannel 配置，自动映射编队、御主礼装与回合轴，常用从者礼装右键置顶',
     ],
   },
   {
@@ -217,31 +217,53 @@ export const CAPABILITIES: CapabilityItem[] = [
     title: '动态回合与换人推演',
     lead: '',
     bullets: [
-      '1–N 动态回合，实时推演多次换人与宝具退场',
-      '支持 2/3 选 1 分支变色技能与同回合切敌',
-      '每回合独立出卡策略，宝具纳入三同色连携',
+      '1–N 动态回合编排，实时推演多次 Order Change 换人、宝具退场与回合末退场站位',
+      '覆盖全 16 位从者 2/3 选 1 分支与宝具变色技能，支持指向性技能、令咒与同回合切敌',
+      '自动跳过冷却中技能、已锁定敌人与未出现宝具空槽，超出编排回合自动兜底打完结算',
     ],
   },
   {
     index: '03',
-    icon: 'map',
-    title: '自动编队与清自由本',
+    icon: 'sparkles',
+    title: '智能选卡与暴击 / EX 识别',
     lead: '',
     bullets: [
-      '进本前 6 槽位校验，异常自动留图并可强制开始',
-      '清自由本适配普通 2D、奏四竖高与 2.7 分层地图',
-      '支持中途接续、满羁绊停止与按优先级吃苹果',
+      '纯 Go 实时识别指令卡 0%–100% 暴击率、弱点克制与同从者卡面聚类（单从者 EX 判定）',
+      '有序策略引擎：自由编排自定义卡序、三纯色、三色连携、EX、高暴击与 B/A/Q 优先级',
+      '支持全局默认与每回合独立出卡策略，宝具色卡纳入三同色连携评分',
     ],
   },
   {
     index: '04',
-    icon: 'sliders',
-    title: '配置迁移与桌面体验',
+    icon: 'map',
+    title: '助战筛选、自动编队与清自由本',
     lead: '',
     bullets: [
-      '导入 BBchannel 配置，自动映射编队与回合轴',
-      '三套深浅主题、12 类日志筛选折叠与托盘通知',
-      '内置窗口动画指针与客户端原地自动更新',
+      '5 档助战筛选（常规 / 冠位 3 槽礼装、满破、灵基阶段、宝具等级与好友标识），自动处理刷新冷却',
+      '自动换队与进本前 6 槽位核验，异常自动截图留证并支持弹窗强制开始',
+      '一键清未首通自由本（适配普通 2D、奏四竖高与 2.7 分层地图），支持战斗中途直接续关',
+    ],
+  },
+  {
+    index: '05',
+    icon: 'power',
+    title: '一键启动、体力管理与全流程托管',
+    lead: '',
+    bullets: [
+      '雷电 / MuMu / ADB 一键启动游戏，连通后自动跳过开屏、标题页、公告/指引与登录奖励直达主界面',
+      '按金 / 银 / 蓝 / 铜顺序自动吃苹果，支持满羁绊自动停机与结束后剩余体力合成青铜果实',
+      '防系统休眠、防封随机偏移延时、通信重连与维护弹窗停机，完成后支持关游戏、休眠或关机',
+    ],
+  },
+  {
+    index: '06',
+    icon: 'sliders',
+    title: '远程通知、多主题与轻量化原生端',
+    lead: '',
+    bullets: [
+      '内置纯 Go 远程通知（通用 Webhook 及 Server酱 / Bark / PushPlus / 飞书 / 钉钉 / Discord 预设）',
+      '纯 Go 无 CGO 原生 Windows 客户端，内置识图模板开箱即用，提供三套深浅主题与动画指针',
+      '实时效率统计、相邻重复日志折叠、一键导出脱敏诊断包与客户端内增量自动更新',
     ],
   },
 ];
