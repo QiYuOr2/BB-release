@@ -290,9 +290,9 @@ export const FAQS: FaqItem[] = [
   },
   {
     index: '02',
-    question: '和手机端 FGA 或以前的 BBchannel 有什么区别？',
+    question: '之前的 BBchannel 配置能直接用吗？',
     answer:
-      'BB 是直接在 Windows 电脑上跑的原生 FGO 脚本，不依赖手机无障碍权限，连雷电或 MuMu 模拟器高速接口截屏更稳也更快。如果你以前用过 BBchannel，在自动战斗页点「导入」选择 scripts_settings.json 或 settings/*.json 就能直接把编队、礼装和回合动作转过来。',
+      '可以。在自动战斗页顶部点「导入」，选择 scripts_settings.json 或 settings/*.json 就能自动转换编队、礼装和回合动作。',
   },
   {
     index: '03',
@@ -302,18 +302,12 @@ export const FAQS: FaqItem[] = [
   },
   {
     index: '04',
-    question: '四种设备通道怎么选？',
-    answer:
-      '用 MuMu 或雷电模拟器的直接选对应高速接口就行，其中 MuMu 高速和 ADB 支持卡死自动重启。各通道相互独立，连不上会在日志里直接报错，不会偷偷切通道。',
-  },
-  {
-    index: '05',
     question: '客户端怎么更新？',
     answer:
       '在「设置 → 关于 BB」点「检查更新」就能原地升级，相邻版本会走大约 400-650 KB 的增量包，不用每次重新下完整安装包。',
   },
   {
-    index: '06',
+    index: '05',
     question: '免责声明',
     answer:
       '本软件完全免费，仅作自动化测试与编程交流学习之用，切勿用作商业用途；请在学习完成后自行删除，若有违犯，后果自负。',
