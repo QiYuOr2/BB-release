@@ -239,7 +239,7 @@ export const CAPABILITIES: CapabilityItem[] = [
     title: '远程通知与原生体验',
     lead: '',
     bullets: [
-      '内置纯 Go 远程推送（Webhook 及 Server酱 / Bark / 飞书 / 钉钉 / Discord）',
+      '支持 Webhook 及 Server酱、Bark、飞书、钉钉等远程推送',
       '纯 Go 无 CGO 原生 Windows 端，内置识图模板开箱即用',
       '三套深浅主题、窗口动画指针、刷本效率统计与增量自动更新',
     ],
