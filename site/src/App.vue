@@ -109,7 +109,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
           <div class="hero-copy">
             <h1 class="hero-title">FGO 自动刷本工具</h1>
             <p class="hero-desc">
-              Windows 本地纯 Go 桌面端。内置 Chaldea 编队库，支持 1–N
+              轻量原生 Windows 桌面端。内置 Chaldea 编队库，支持 1–N
               动态回合换人推演、进本校验、清自由本与多模拟器高速接入。
             </p>
 
