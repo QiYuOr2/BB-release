@@ -290,9 +290,9 @@ export const FAQS: FaqItem[] = [
   },
   {
     index: '02',
-    question: '和手机端 FGA 或以前的 BBchannel 有什么区别？',
+    question: '之前的 BBchannel 配置能直接用吗？',
     answer:
-      'BB 是直接在 Windows 电脑上跑的原生 FGO 脚本，不依赖手机无障碍权限，连雷电或 MuMu 模拟器高速接口截屏更稳也更快。如果你以前用过 BBchannel，在自动战斗页点「导入」选择 scripts_settings.json 或 settings/*.json 就能直接把编队、礼装和回合动作转过来。',
+      '可以。在自动战斗页顶部点「导入」，选择 scripts_settings.json 或 settings/*.json 就能自动转换编队、礼装和回合动作。',
   },
   {
     index: '03',
