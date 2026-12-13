@@ -16,6 +16,7 @@ import {
   ArrowUpRight,
 } from 'kubai-icons-vue/line';
 import { useTheme } from '../composables/useTheme';
+import RollingNumber from './RollingNumber.vue';
 import { BB_THEMES, type ThemeStyleId } from '../data/themes';
 import { GITHUB_RELEASES_URL } from '../data/releases';
 
@@ -735,6 +736,98 @@ const logFilter = ref('全部');
 const logOverflowOpen = ref(false);
 const autoScroll = ref(true);
 const statsExpanded = ref(true);
+const statsViewTab = ref<'current' | 'history'>('current');
+const sessionStats = ref({
+  doneRuns: 21,
+  targetRuns: 30,
+  avgSec: 102,
+  totalSec: 2142,
+  bestSec: 88,
+  goldApples: 4,
+  silverApples: 0,
+  blueApples: 7,
+  bronzeApples: 0,
+  assistRefreshes: 12,
+  reconnects: 0,
+  stuckRecovers: 0,
+  modalRetries: 0,
+});
+const statsHistory = ref([
+  {
+    finishedAt: '12-13 11:40',
+    planName: '摩根双杀狐奥伯龙 3T',
+    doneRuns: 30,
+    targetRuns: 30,
+    avgText: '1m 41s',
+    apples: '5 / 0 / 11 / 0',
+    recovers: 0,
+  },
+  {
+    finishedAt: '12-12 22:15',
+    planName: '双术呆蓝卡不换人 3T',
+    doneRuns: 18,
+    targetRuns: 20,
+    avgText: '1m 53s',
+    apples: '3 / 2 / 4 / 0',
+    recovers: 1,
+  },
+]);
+
+function formatDurationShort(sec: number) {
+  if (sec <= 0) return '—';
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  if (m >= 60) {
+    const h = Math.floor(m / 60);
+    return `${h}h ${m % 60}m`;
+  }
+  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+}
+
+const statsPct = computed(() => {
+  const s = sessionStats.value;
+  if (s.targetRuns <= 0) return 100;
+  return Math.min(100, Math.round((s.doneRuns * 100) / s.targetRuns));
+});
+const statsEtaText = computed(() => {
+  const s = sessionStats.value;
+  if (s.doneRuns >= s.targetRuns && s.targetRuns > 0) return '已达成目标场次';
+  if (s.doneRuns === 0 || s.avgSec <= 0) return '等待首场结算估算';
+  return `预计剩余 ${formatDurationShort((s.targetRuns - s.doneRuns) * s.avgSec)}`;
+});
+const statsRunsPerHour = computed(() => {
+  const s = sessionStats.value;
+  if (s.doneRuns <= 0 || s.totalSec <= 0) return '0.0';
+  return ((s.doneRuns * 3600) / s.totalSec).toFixed(1);
+});
+const statsEstimatedAP = computed(() => {
+  const s = sessionStats.value;
+  return s.goldApples * 140 + s.silverApples * 70 + s.blueApples * 40 + s.bronzeApples * 10;
+});
+const statsTotalRecovers = computed(
+  () =>
+    sessionStats.value.reconnects +
+    sessionStats.value.stuckRecovers +
+    sessionStats.value.modalRetries,
+);
+
+function clearSessionStatsDemo() {
+  sessionStats.value = {
+    doneRuns: 0,
+    targetRuns: targetRuns.value,
+    avgSec: 0,
+    totalSec: 0,
+    bestSec: 0,
+    goldApples: 0,
+    silverApples: 0,
+    blueApples: 0,
+    bronzeApples: 0,
+    assistRefreshes: 0,
+    reconnects: 0,
+    stuckRecovers: 0,
+    modalRetries: 0,
+  };
+}
 
 const activeOverflowTag = computed(() =>
   OVERFLOW_LOG_TAGS.includes(logFilter.value) ? logFilter.value : '',
@@ -1037,7 +1130,8 @@ function checkUpdateDemo() {
               </button>
             </div>
 
-            <div v-if="runMenuOpen && !isRunning" class="bb-daily-pop" @click.stop>
+            <Transition name="bb-pop-tr">
+              <div v-if="runMenuOpen && !isRunning" class="bb-daily-pop" @click.stop>
               <label class="bb-cb-row">
                 <input v-model="dailyLaunchGame" type="checkbox" class="sr-only" />
                 <span class="bb-cb-box" :class="{ checked: dailyLaunchGame }">
@@ -1074,7 +1168,8 @@ function checkUpdateDemo() {
               >
                 {{ dailyCheckedCount > 0 ? `一键执行 (${dailyCheckedCount})` : '一键执行' }}
               </button>
-            </div>
+              </div>
+            </Transition>
           </div>
 
           <!-- WindowCaptionButtons: 26x26 + 13x13 kubai-icons-vue/line 矢量图标 -->
@@ -1115,7 +1210,8 @@ function checkUpdateDemo() {
                       <span class="bb-scheme-label">{{ schemeName }}</span>
                       <ChevronDown :size="11" />
                     </button>
-                    <div v-if="showPresetMenu" class="bb-preset-pop">
+                    <Transition name="bb-pop-tr">
+                      <div v-if="showPresetMenu" class="bb-preset-pop">
                       <div class="bb-overflow-title">本地刷本方案</div>
                       <button
                         v-for="p in PRESET_TEAMS"
@@ -1128,7 +1224,8 @@ function checkUpdateDemo() {
                         <span>{{ p.name }}</span>
                         <span class="bb-preset-sub">{{ p.server }}</span>
                       </button>
-                    </div>
+                      </div>
+                    </Transition>
                   </div>
                   <button
                     type="button"
@@ -1197,9 +1294,10 @@ function checkUpdateDemo() {
                   >
                     <Minus :size="11" />
                   </button>
-                  <span class="bb-step-val">{{
-                    farmingMode === 'freequest' ? '—' : targetRuns
-                  }}</span>
+                  <span class="bb-step-val">
+                    <span v-if="farmingMode === 'freequest'">—</span>
+                    <RollingNumber v-else :value="targetRuns" />
+                  </span>
                   <button
                     type="button"
                     class="bb-step-btn"
@@ -1467,6 +1565,7 @@ function checkUpdateDemo() {
           </div>
 
           <!-- 内联 Chaldea 快速导入浮层 -->
+          <Transition name="bb-modal-tr">
           <div
             v-if="showChaldeaModal"
             class="bb-modal-backdrop"
@@ -1512,6 +1611,7 @@ function checkUpdateDemo() {
               </div>
             </div>
           </div>
+          </Transition>
         </div>
 
         <!-- ==================== Tab 2: 设备连接（1:1 对齐 pages.go devicePage） ==================== -->
@@ -1709,7 +1809,8 @@ function checkUpdateDemo() {
                 >
                   {{ overflowCapsuleLabel }}
                 </button>
-                <div v-if="logOverflowOpen" class="bb-overflow-pop">
+                <Transition name="bb-pop-tl">
+                  <div v-if="logOverflowOpen" class="bb-overflow-pop">
                   <div class="bb-overflow-title">更多日志分类</div>
                   <div class="bb-overflow-row">
                     <button
@@ -1723,7 +1824,8 @@ function checkUpdateDemo() {
                       {{ ot }}
                     </button>
                   </div>
-                </div>
+                  </div>
+                </Transition>
               </div>
             </div>
 
@@ -1733,42 +1835,167 @@ function checkUpdateDemo() {
                 <input v-model="autoScroll" type="checkbox" class="sr-only" />
                 <span class="bb-switch sm" :class="{ on: autoScroll }" />
               </label>
-              <button type="button" class="bb-mini-btn" @click="statsExpanded = !statsExpanded">
-                {{ statsExpanded ? '收起统计' : '效率统计' }}
-              </button>
               <button type="button" class="bb-mini-btn">诊断包</button>
               <button type="button" class="bb-mini-btn">导出</button>
               <button type="button" class="bb-mini-btn" @click="logsData = []">清空</button>
             </div>
           </div>
 
-          <div v-if="statsExpanded" class="bb-stats-strip">
-            <div class="bb-stat-cell">
-              <span class="bb-stat-k">累计完成</span>
-              <strong class="bb-stat-v">128 场</strong>
+          <div class="bb-logs-stage">
+            <div class="bb-logs-list">
+              <div v-if="visibleLogs.length === 0" class="bb-logs-empty">暂无匹配的运行日志</div>
+              <div v-for="(l, idx) in visibleLogs" :key="idx" class="bb-log-entry">
+                <span class="bb-log-time">{{ l.time }}</span>
+                <span class="bb-pill-badge" :class="`tone-${l.tone}`">{{ l.tag }}</span>
+                <span class="bb-log-text">{{ l.text }}</span>
+                <span v-if="l.count && l.count > 1" class="bb-pill-badge">× {{ l.count }}</span>
+              </div>
             </div>
-            <div class="bb-stat-cell">
-              <span class="bb-stat-k">平均单场</span>
-              <strong class="bb-stat-v">1m 42s</strong>
-            </div>
-            <div class="bb-stat-cell">
-              <span class="bb-stat-k">最快单场</span>
-              <strong class="bb-stat-v">1m 28s</strong>
-            </div>
-            <div class="bb-stat-cell">
-              <span class="bb-stat-k">当前方案</span>
-              <strong class="bb-stat-v">{{ schemeName }}</strong>
-            </div>
-          </div>
 
-          <div class="bb-logs-list">
-            <div v-if="visibleLogs.length === 0" class="bb-logs-empty">暂无匹配的运行日志</div>
-            <div v-for="(l, idx) in visibleLogs" :key="idx" class="bb-log-entry">
-              <span class="bb-log-time">{{ l.time }}</span>
-              <span class="bb-pill-badge" :class="`tone-${l.tone}`">{{ l.tag }}</span>
-              <span class="bb-log-text">{{ l.text }}</span>
-              <span v-if="l.count && l.count > 1" class="bb-pill-badge">× {{ l.count }}</span>
-            </div>
+            <!-- 收起态：右下角悬浮文件夹页签（1:1 对齐 stats_ui.go） -->
+            <Transition name="bb-ear-tr">
+              <button
+                v-if="!statsExpanded"
+                type="button"
+                class="bb-stats-ear is-collapsed"
+                @click="statsExpanded = true"
+              >
+                效率面板 ▴
+              </button>
+            </Transition>
+
+            <!-- 展开态：底部整宽悬浮效率面板抽屉（1:1 对齐 stats_ui.go） -->
+            <Transition name="bb-drawer-tr">
+              <div v-if="statsExpanded" class="bb-stats-drawer" @click.stop>
+                <div class="bb-stats-ear-row">
+                  <button
+                    type="button"
+                    class="bb-stats-ear is-open"
+                    @click="statsExpanded = false"
+                  >
+                    效率面板 ▾
+                  </button>
+                </div>
+
+                <div class="bb-stats-body">
+                  <div class="bb-stats-subbar">
+                    <div class="bb-stats-sub-l">
+                      <button
+                        type="button"
+                        class="bb-solid-chip sm"
+                        :class="{ active: statsViewTab === 'current' }"
+                        @click="statsViewTab = 'current'"
+                      >
+                        本次任务
+                      </button>
+                      <button
+                        type="button"
+                        class="bb-solid-chip sm"
+                        :class="{ active: statsViewTab === 'history' }"
+                        @click="statsViewTab = 'history'"
+                      >
+                        历史摘要 ({{ statsHistory.length }})
+                      </button>
+                      <span class="bb-stats-plan">方案：{{ schemeName }}</span>
+                    </div>
+                    <div class="bb-stats-sub-r">
+                      <span class="bb-pill-badge tone-live">{{ statsRunsPerHour }} 场/时</span>
+                      <button
+                        type="button"
+                        class="bb-stats-compact-btn"
+                        @click="clearSessionStatsDemo"
+                      >
+                        清零本次
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- 本次任务：4 列纯平 KPI 指标条 -->
+                  <div v-if="statsViewTab === 'current'" class="bb-kpi-grid">
+                    <div class="bb-kpi-cell">
+                      <div class="bb-kpi-head">
+                        <span>完成场次</span>
+                        <span class="bb-kpi-tag live">{{ statsPct }}%</span>
+                      </div>
+                      <div class="bb-kpi-num-row">
+                        <strong class="bb-kpi-big">{{ sessionStats.doneRuns }}</strong>
+                        <span class="bb-kpi-unit">/ {{ sessionStats.targetRuns }} 场</span>
+                      </div>
+                      <div class="bb-kpi-bar">
+                        <span class="bb-kpi-bar-fill" :style="{ width: `${statsPct}%` }" />
+                      </div>
+                      <span class="bb-kpi-foot">{{ statsEtaText }}</span>
+                    </div>
+
+                    <div class="bb-kpi-cell">
+                      <div class="bb-kpi-head">
+                        <span>单场均时 / 总耗时</span>
+                        <span class="bb-kpi-tag muted">{{ turns.length }}T</span>
+                      </div>
+                      <strong class="bb-kpi-big">{{ formatDurationShort(sessionStats.avgSec) }}</strong>
+                      <span class="bb-kpi-foot">
+                        总耗时 {{ formatDurationShort(sessionStats.totalSec) }} · 最快
+                        {{ formatDurationShort(sessionStats.bestSec) }}
+                      </span>
+                    </div>
+
+                    <div class="bb-kpi-cell">
+                      <div class="bb-kpi-head">
+                        <span>苹果消耗</span>
+                        <span class="bb-kpi-tag secondary">折合 {{ statsEstimatedAP }} AP</span>
+                      </div>
+                      <strong class="bb-kpi-mid">
+                        金 {{ sessionStats.goldApples }} · 银 {{ sessionStats.silverApples }} · 蓝
+                        {{ sessionStats.blueApples }} · 铜 {{ sessionStats.bronzeApples }}
+                      </strong>
+                      <span class="bb-kpi-foot">助战刷新 {{ sessionStats.assistRefreshes }} 次</span>
+                    </div>
+
+                    <div class="bb-kpi-cell no-border">
+                      <div class="bb-kpi-head">
+                        <span>异常恢复</span>
+                        <span
+                          class="bb-kpi-tag"
+                          :class="statsTotalRecovers > 0 ? 'gold' : 'live'"
+                        >
+                          {{ statsTotalRecovers > 0 ? '已恢复' : '稳定' }}
+                        </span>
+                      </div>
+                      <div class="bb-kpi-num-row">
+                        <strong class="bb-kpi-big">{{ statsTotalRecovers }}</strong>
+                        <span class="bb-kpi-unit">次</span>
+                      </div>
+                      <span class="bb-kpi-foot">
+                        重连 {{ sessionStats.reconnects }} · 卡死 {{ sessionStats.stuckRecovers }} ·
+                        弹窗 {{ sessionStats.modalRetries }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- 历史摘要：6 列紧凑表格 -->
+                  <div v-else class="bb-history-table">
+                    <div class="bb-hist-row is-head">
+                      <span class="c-time">结束时间</span>
+                      <span class="c-plan">刷本方案</span>
+                      <span class="c-runs">完成场次</span>
+                      <span class="c-avg">单场均时</span>
+                      <span class="c-ap">苹果 金/银/蓝/铜</span>
+                      <span class="c-rec">异常恢复</span>
+                    </div>
+                    <div v-for="(h, hi) in statsHistory" :key="hi" class="bb-hist-row">
+                      <span class="c-time">{{ h.finishedAt }}</span>
+                      <span class="c-plan">{{ h.planName }}</span>
+                      <span class="c-runs">{{ h.doneRuns }} / {{ h.targetRuns }}</span>
+                      <span class="c-avg">{{ h.avgText }}</span>
+                      <span class="c-ap">{{ h.apples }}</span>
+                      <span class="c-rec" :class="h.recovers > 0 ? 'gold' : 'live'">
+                        {{ h.recovers }} 次
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Transition>
           </div>
         </div>
 
@@ -1958,7 +2185,10 @@ function checkUpdateDemo() {
                   <button type="button" class="bb-step-btn" @click="stepMaxRunMinutes(-30)">
                     <Minus :size="11" />
                   </button>
-                  <span class="bb-step-val">{{ maxRunMinutes === 0 ? '不限' : `${maxRunMinutes} 分` }}</span>
+                  <span class="bb-step-val">
+                    <span v-if="maxRunMinutes === 0">不限</span>
+                    <RollingNumber v-else :value="maxRunMinutes" suffix=" 分" />
+                  </span>
                   <button type="button" class="bb-step-btn" @click="stepMaxRunMinutes(30)">
                     <Plus :size="11" />
                   </button>
@@ -1977,7 +2207,9 @@ function checkUpdateDemo() {
                   <button type="button" class="bb-step-btn" @click="stepWatchdog(-15)">
                     <Minus :size="11" />
                   </button>
-                  <span class="bb-step-val">{{ watchdogTimeout }} s</span>
+                  <span class="bb-step-val">
+                    <RollingNumber :value="watchdogTimeout" suffix=" s" />
+                  </span>
                   <button type="button" class="bb-step-btn" @click="stepWatchdog(15)">
                     <Plus :size="11" />
                   </button>
@@ -2049,6 +2281,7 @@ function checkUpdateDemo() {
           </div>
 
           <!-- 远程通知配置浮层（1:1 对齐实机 internal/app/notify.go） -->
+          <Transition name="bb-modal-tr">
           <div
             v-if="showNotifyModal"
             class="bb-modal-backdrop"
@@ -2177,6 +2410,7 @@ function checkUpdateDemo() {
               </div>
             </div>
           </div>
+          </Transition>
         </div>
       </div>
     </div>
