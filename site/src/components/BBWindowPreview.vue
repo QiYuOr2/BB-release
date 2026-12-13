@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   Play,
   Square,
@@ -49,6 +49,7 @@ function updateScale() {
 
 onMounted(() => {
   updateScale();
+  nextTick(updateTabBar);
   if (typeof ResizeObserver !== 'undefined') {
     if (stageRef.value) {
       stageRo = new ResizeObserver(updateScale);
@@ -130,6 +131,27 @@ const TOP_TABS: { id: TopTabId; label: string }[] = [
 
 const activeTab = ref<TopTabId>('battle');
 const activeTabIndex = computed(() => TOP_TABS.findIndex((t) => t.id === activeTab.value));
+const tabBtnRefs = ref<(HTMLButtonElement | null)[]>([]);
+const tabBarX = ref(0);
+const tabBarW = ref(0);
+const tabBarReady = ref(false);
+
+function setTabBtnRef(el: unknown, idx: number) {
+  tabBtnRefs.value[idx] = el instanceof HTMLButtonElement ? el : null;
+}
+
+function updateTabBar() {
+  const btn = tabBtnRefs.value[activeTabIndex.value];
+  if (!btn || btn.offsetWidth <= 0) return;
+  const barW = btn.offsetWidth - 20 >= 12 ? btn.offsetWidth - 20 : btn.offsetWidth;
+  tabBarW.value = barW;
+  tabBarX.value = btn.offsetLeft + (btn.offsetWidth - barW) / 2;
+  tabBarReady.value = true;
+}
+
+watch(activeTab, () => {
+  nextTick(updateTabBar);
+});
 const isRunning = ref(false);
 const runMenuOpen = ref(false);
 const dailyLaunchGame = ref(false);
@@ -1076,11 +1098,12 @@ function checkUpdateDemo() {
           </button>
         </div>
 
-        <!-- TopNavTabsReactive 持久化四段导航 + 2px 滑动指示条 -->
+        <!-- TopNavTabsReactive 持久化四段导航 + 2px 滑动指示条（1:1 对齐 chrome.go） -->
         <nav class="bb-win-nav" aria-label="BB 窗口预览标签">
           <button
-            v-for="tab in TOP_TABS"
+            v-for="(tab, idx) in TOP_TABS"
             :key="tab.id"
+            :ref="(el) => setTabBtnRef(el, idx)"
             type="button"
             class="bb-win-tab"
             :class="{ active: activeTab === tab.id }"
@@ -1089,10 +1112,11 @@ function checkUpdateDemo() {
             {{ tab.label }}
           </button>
           <span
+            v-if="tabBarReady"
             class="bb-win-tab-bar"
             :style="{
-              width: `${100 / TOP_TABS.length}%`,
-              transform: `translateX(${activeTabIndex * 100}%)`,
+              width: `${tabBarW}px`,
+              transform: `translateX(${tabBarX}px)`,
             }"
           />
         </nav>
