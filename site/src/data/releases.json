@@ -1,5 +1,53 @@
 [
   {
+    "tag": "v0.7.0",
+    "date": "2026-12-14",
+    "series": "v0.3",
+    "headline": "新增零 OCR 全自动选关导航与「前往指定副本」任务编排步骤（#98、#99、#100、#101、#102）",
+    "installerName": "bb-setup-0.7.0-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.7.0/bb-setup-0.7.0-amd64.exe",
+    "installerSizeMB": "14.2 MB",
+    "hasDelta": true,
+    "highlights": [
+      "Alpha 掩码灰度 NCC 与常驻关卡离线目录（#98）：在 internal/vision 新增 MatchMasked / MatchMaskedGray（AtlasAssetScale = 1.875），支持带透明通道的 Atlas 章节横幅与地图节点精准匹配；在 internal/catalog 内嵌国服常驻主线章节、地点与 Free 本离线目录 quests_cn.json（覆盖第 1 部、1.5 部、2 部含 LB7 分层标记及奏章Ⅰ–Ⅳ，共 27 个章节）。",
+      "任意界面安全回退主界面与选关锚点（#99）：内嵌 36 张选关公共模板（顶栏返回/关闭/管理室/通知、弹窗按钮、迦勒底之门与每日任务/冠位戴冠战入口及难度/职阶锚点），新增 EnsureLobby 状态机自动处理关闭/返回/确认弹窗，安全回到主界面且不误点战斗菜单或撤退按钮。",
+      "每日任务（防插队）与冠位戴冠战全自动导航（#100）：在 internal/flow 实现通用列表置顶 + 半屏滚动 + DetectNavListShift 触底判停引擎；进入迦勒底之门后通过滚动锚点匹配「每日任务」，绕过金方块开放副本、纪念关卡等动态插队条目，并支持搜集种火 / 修炼场 / 打开宝物库之门 × 5 档难度行级匹配；冠位戴冠战支持全 9 职阶（含魔术师、额外职阶Ⅰ/Ⅱ）× 全 7 档钻研难度（I · 100 ～ VII · 100★★★）全量 argmax 匹配、最短方向轮盘切换（精准点击上下双箭头并在无响应时自动回退为避开箭头区的上下滑动）、慢速切换过渡动画等待与「是否挑战该关卡？→ 任务开始」弹窗确认。",
+      "常驻章节 Free 本导航与自定义入口小图（#101）：按 Atlas banner 在主界面列表定位目标章节，进入大地图后扫描并经 spot.image（1.875× 掩码匹配）核验地点，识别中/英 自由关卡 / Free Quest 卡片直达助战选择页；同时支持用户配置本地 1920×1080 截取的自定义 PNG 入口小图以适配限时活动周回本。"
+    ]
+  },
+  {
+    "tag": "v0.6.0",
+    "date": "2026-12-14",
+    "series": "v0.3",
+    "headline": "新增线性多步骤「任务编排」与全局下拉浮层视觉升级（#96）",
+    "installerName": "bb-setup-0.6.0-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.6.0/bb-setup-0.6.0-amd64.exe",
+    "installerSizeMB": "13.1 MB",
+    "hasDelta": true,
+    "highlights": [
+      "新增 internal/workflow 线性编排引擎与 workflows.json 持久化存储，支持连接并启动游戏、合成青铜果实、剧情池免费召唤、关闭游戏、关闭模拟器与系统休眠 / 关机等步骤自由组合、启停开关、单步试运行与失败策略配置。",
+      "新增「任务编排」双栏工作区：左侧任务流列表支持新建（回车创建并自动收起）、重命名、复制、删除确认与整行点击切换；右侧支持原生拖拽排序（含原位虚线骨架占位）、全行点击展开内联参数托盘、添加步骤分组菜单（自动刷本 / 自动编队暂置灰并附开发中提示）与错峰出场切换动效，同步在设备连接页接入相同通道切换与参数行错峰动效。",
+      "顶栏「开始」右侧下拉菜单收口为任务编排快捷运行列表与 kubai-icons 管理跳转入口；全站下拉菜单与浮层统一采用 4 层极淡扩散投影（1/3/6/12px，5% 透明）加细描边表面样式。",
+      "修复远程通知 Windows 系统代理读取、精简 Bark 推送正文并在非战斗流程中省略无关战斗信息（#92）。"
+    ]
+  },
+  {
+    "tag": "v0.5.6",
+    "date": "2026-12-14",
+    "series": "v0.3",
+    "headline": "修复冷启动风暴罐到达上限弹窗未关闭且误判完成导致关闭模拟器的问题（#90）",
+    "installerName": "bb-setup-0.5.6-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.5.6/bb-setup-0.5.6-amd64.exe",
+    "installerSizeMB": "13.0 MB",
+    "hasDelta": true,
+    "highlights": [
+      "放宽居中弹窗「关闭」按钮纵向识图范围，并在检测主界面「菜单」时校验亮度，彻底拦住半透明黑幕压暗状态下的底层「菜单」误判。",
+      "将冷启动稳定命中「菜单」的连续帧数提高到 4 帧；合成青铜果实与剧情池免费召唤在入口等待阶段补充关闭延迟弹窗，若仍被弹窗遮挡则显式报错中止，不再静默跳过并误关模拟器。",
+      "新增定期自动检查更新开关、底栏快捷更新提示并将「令咒复活」迁入设置页（#91）：设置页「关于 BB」新增「自动检查更新」持久化开关（默认开启，启动 10 秒后首次检查，此后每 2 小时静默检查一次），发现新版本时自动同步「关于 BB」与顶栏状态。",
+      "原战斗页底栏右下角「令咒复活」开关移至设置页「刷本行为」；底栏右下角平时静默显示版本号，发现新版本后可点击原地下载并展示进度，安装完成后由用户手动点击重启生效。"
+    ]
+  },
+  {
     "tag": "v0.5.5",
     "date": "2026-12-13",
     "series": "v0.3",
@@ -392,48 +440,6 @@
     "highlights": [
       "修复自动化状态机多项稳定性问题：取消任务时改用可释放 time.Timer 等待，消除 goroutine 泄漏；修复 ClearAP=false 时仍可能触发吃苹果、刷够目标次数后因体力不足卡死超时以及无匹配助战时无限刷新死循环的问题；为攻击选卡阶段与苹果弹窗关闭补齐超时错误返回。",
       "修复战斗引擎指令卡克制映射错位（改为直接记录在 Card.Weak 并兼容旧映射）与 Runner.Run 提前结算未终止循环、换人技能漏校验问题；为助战头像模板缓存记录原始基准尺寸，避免二次命中时缩放基准突变，并为失败的远程模板下载增加短时负缓存以降低热循环开销。"
-    ]
-  },
-  {
-    "tag": "v0.3.11",
-    "date": "2026-12-09",
-    "series": "v0.3",
-    "headline": "彻底优化顶栏 Tab 切换性能与过渡手感：4 个主页面改为首次访问懒挂载 + Hidden 保活（无数据变更时往返切换零重建、零",
-    "installerName": "bb-setup-0.3.11-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.11/bb-setup-0.3.11-amd64.exe",
-    "installerSizeMB": "11.9 MB",
-    "hasDelta": true,
-    "highlights": [
-      "彻底优化顶栏 Tab 切换性能与过渡手感：4 个主页面改为首次访问懒挂载 + Hidden 保活（无数据变更时往返切换零重建、零重排、零文字重塑形），后台页面数据变更延后至切回时按需补刷；页面切换过渡改用 .Cache() 离屏图层缓存 + LivePose/LiveOpacity（±12px / 150ms 平滑减速微位移与柔和淡入），消除原先 Pose 动画每帧触发整页子树标脏重绘的掉帧瓶颈。",
-      "修复顶栏 TopNavTabsReactive 指示条在 DrawOver 中缺少信号订阅重绘的问题，并移除按钮内 ui.Dynamic 与字重切换导致的顶栏重排。",
-      "运行日志页列表接入 ui.List 虚拟化渲染，同时将设置页「关于 BB」更新状态拆分为独立局部刷新，消除切入日志页与检查更新时的整页重建开销。"
-    ]
-  },
-  {
-    "tag": "v0.3.10",
-    "date": "2026-12-09",
-    "series": "v0.3",
-    "headline": "优化主题切换圆形扩散动效：缓动曲线调整为由慢到快（前期起步更柔和、中后段加速铺满全窗，时长 400ms），底层由 CPU 逐帧 ",
-    "installerName": "bb-setup-0.3.10-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.10/bb-setup-0.3.10-amd64.exe",
-    "installerSizeMB": "11.9 MB",
-    "hasDelta": true,
-    "highlights": [
-      "优化主题切换圆形扩散动效：缓动曲线调整为由慢到快（前期起步更柔和、中后段加速铺满全窗，时长 400ms），底层由 CPU 逐帧 ClipPath 遮罩重构为预编译 GPU 片段着色器（mygo/ui/shader + smoothstep 抗锯齿），消除切换掉帧。",
-      "优化顶栏 Tab 切换流畅度：新增 TopNavTabsReactive 持久化导航栏，切换 Tab 时不再重建按钮树，指示条改由 DrawOver + ui.Animated 纯绘制驱动（零逐帧重排），显著改善跨 Tab 切换（如自动战斗 ↔ 设置）的跟手度。"
-    ]
-  },
-  {
-    "tag": "v0.3.9",
-    "date": "2026-12-09",
-    "series": "v0.3",
-    "headline": "新增主题切换圆形扩散过渡动效：点击界面风格卡片或切换深浅色模式时，从实际点击位置以 380ms 平滑圆形扩散显露新主题（单帧快照",
-    "installerName": "bb-setup-0.3.9-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.9/bb-setup-0.3.9-amd64.exe",
-    "installerSizeMB": "11.5 MB",
-    "hasDelta": true,
-    "highlights": [
-      "新增主题切换圆形扩散过渡动效：点击界面风格卡片或切换深浅色模式时，从实际点击位置以 380ms 平滑圆形扩散显露新主题（单帧快照 + EvenOdd 镂空裁切，不阻塞交互、结束自动释放位图并遵循系统「减弱动态效果」设置）。"
     ]
   }
 ]

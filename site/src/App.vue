@@ -110,7 +110,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
             <h1 class="hero-title">FGO 自动刷本脚本</h1>
             <p class="hero-desc">
               免费开源的 Windows 电脑端 FGO 脚本，连上雷电或 MuMu 模拟器就能挂机周回。内置 Chaldea
-              编队库，支持自动换队核验、多回合换人、清自由本和日常合果。
+              编队库，支持多步骤任务编排、自动选关、多回合换人与日常托管。
             </p>
 
             <div class="hero-cta-row">

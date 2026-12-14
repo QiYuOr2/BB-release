@@ -14,11 +14,31 @@ import {
   ShieldAlert,
   Info,
   ArrowUpRight,
+  Sliders,
+  MoreHorizontal,
 } from 'kubai-icons-vue/line';
 import { useTheme } from '../composables/useTheme';
 import RollingNumber from './RollingNumber.vue';
 import { BB_THEMES, type ThemeStyleId } from '../data/themes';
 import { GITHUB_RELEASES_URL } from '../data/releases';
+import {
+  WORKFLOW_CATEGORIES,
+  WORKFLOW_STEP_METAS,
+  QUEST_MODES,
+  DAILY_QUEST_KINDS,
+  DAILY_QUEST_DIFFICULTIES,
+  GRAND_DUEL_CLASSES,
+  GRAND_DUEL_LEVEL_OPTIONS,
+  FREE_QUEST_WARS_DEMO,
+  TARGET_RUN_PRESETS,
+  createDefaultWorkflows,
+  lookupStepMeta,
+  formatWorkflowStepSummary,
+  type WorkflowItem,
+  type WorkflowStepConfig,
+  type WorkflowStepKind,
+  type QuestMode,
+} from '../data/workflowDemo';
 
 const props = defineProps<{
   latestVersion: string;
@@ -84,7 +104,7 @@ const shellStyle = computed(() => {
 const rootAsset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
 const asset = (p: string) => `${import.meta.env.BASE_URL}assets/${p}`;
 
-type TopTabId = 'battle' | 'device' | 'logs' | 'settings';
+type TopTabId = 'battle' | 'workflow' | 'device' | 'logs' | 'settings';
 type CardColor = 'B' | 'A' | 'Q';
 type AppleId = 'gold' | 'silver' | 'blue' | 'copper';
 type DeviceModeKey = 'ld' | 'adb' | 'mumu' | 'win32';
@@ -124,6 +144,7 @@ interface TurnData {
 
 const TOP_TABS: { id: TopTabId; label: string }[] = [
   { id: 'battle', label: '自动战斗' },
+  { id: 'workflow', label: '任务编排' },
   { id: 'device', label: '设备连接' },
   { id: 'logs', label: '运行日志' },
   { id: 'settings', label: '设置' },
@@ -154,34 +175,259 @@ watch(activeTab, () => {
 });
 const isRunning = ref(false);
 const runMenuOpen = ref(false);
-const dailyLaunchGame = ref(false);
-const dailyCraftBlueApple = ref(true);
-const dailyFreeSummon = ref(false);
-const dailyCheckedCount = computed(
-  () =>
-    (dailyLaunchGame.value ? 1 : 0) +
-    (dailyCraftBlueApple.value ? 1 : 0) +
-    (dailyFreeSummon.value ? 1 : 0),
+
+// ============================================================================
+// Tab 2: 任务编排（1:1 对齐 v0.7.0 internal/app/workflow_page.go & daily_routine.go）
+// ============================================================================
+const workflows = ref<WorkflowItem[]>(createDefaultWorkflows());
+const activeWorkflowId = ref<string>('wf_farm_pipeline');
+const expandedStepId = ref<string>('f_nav');
+const wfNewFormOpen = ref(false);
+const wfNewName = ref('');
+const wfRenameId = ref('');
+const wfRenameName = ref('');
+const wfDeleteConfirmId = ref('');
+const wfSidebarMenuId = ref('');
+const wfAddStepMenuOpen = ref(false);
+const wfStepMenuId = ref('');
+
+// 拖拽排序状态
+const wfDragStepId = ref('');
+const wfDragFromIdx = ref(-1);
+const wfDragOverIdx = ref(-1);
+
+// 模拟运行状态
+const wfLastRunWorkflowId = ref('');
+const wfLastRunSummary = ref('');
+const wfStepStatuses = ref<Record<string, 'success' | 'skipped'>>({});
+
+const activeWorkflow = computed(
+  () => workflows.value.find((w) => w.id === activeWorkflowId.value) ?? workflows.value[0],
 );
 
-function runDailyRoutineDemo() {
-  if (dailyCheckedCount.value === 0) return;
+function enabledStepCount(wf: WorkflowItem): number {
+  return wf.steps.filter((s) => s.enabled).length;
+}
+
+function closeWorkflowMenus() {
+  wfSidebarMenuId.value = '';
+  wfAddStepMenuOpen.value = false;
+  wfStepMenuId.value = '';
+}
+
+function selectWorkflow(id: string) {
+  activeWorkflowId.value = id;
+  wfRenameId.value = '';
+  wfDeleteConfirmId.value = '';
+  closeWorkflowMenus();
+}
+
+function createWorkflowDemo() {
+  const name = wfNewName.value.trim();
+  if (!name) return;
+  const id = `wf_${Date.now()}`;
+  workflows.value.push({
+    id,
+    name,
+    steps: [
+      { id: `${id}_s1`, kind: 'launch_game', enabled: true, onError: 'stop', params: {} },
+      {
+        id: `${id}_s2`,
+        kind: 'navigate_quest',
+        enabled: true,
+        onError: 'stop',
+        params: { questMode: 'daily', dailyKind: 'treasure', dailyDifficulty: 'extreme' },
+      },
+      {
+        id: `${id}_s3`,
+        kind: 'battle',
+        enabled: true,
+        onError: 'stop',
+        params: { presetId: '', presetName: '', targetRuns: 0 },
+      },
+    ],
+  });
+  activeWorkflowId.value = id;
+  expandedStepId.value = `${id}_s2`;
+  wfNewName.value = '';
+  wfNewFormOpen.value = false;
+}
+
+function startRenameWorkflow(wf: WorkflowItem) {
+  closeWorkflowMenus();
+  wfDeleteConfirmId.value = '';
+  wfRenameId.value = wf.id;
+  wfRenameName.value = wf.name;
+}
+
+function commitRenameWorkflow(wf: WorkflowItem) {
+  const name = wfRenameName.value.trim();
+  if (name) wf.name = name;
+  wfRenameId.value = '';
+}
+
+function duplicateWorkflowDemo(wf: WorkflowItem) {
+  closeWorkflowMenus();
+  const id = `wf_${Date.now()}`;
+  workflows.value.push({
+    id,
+    name: `${wf.name} 副本`,
+    steps: wf.steps.map((st, idx) => ({
+      ...st,
+      id: `${id}_s${idx}`,
+      params: { ...st.params },
+    })),
+  });
+  activeWorkflowId.value = id;
+}
+
+function deleteWorkflowDemo(id: string) {
+  if (workflows.value.length <= 1) return;
+  workflows.value = workflows.value.filter((w) => w.id !== id);
+  if (activeWorkflowId.value === id) {
+    activeWorkflowId.value = workflows.value[0]?.id ?? '';
+  }
+  wfDeleteConfirmId.value = '';
+}
+
+function addWorkflowStepDemo(kind: WorkflowStepKind) {
+  const wf = activeWorkflow.value;
+  if (!wf) return;
+  const id = `st_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+  const step: WorkflowStepConfig = {
+    id,
+    kind,
+    enabled: true,
+    onError: 'stop',
+    params:
+      kind === 'navigate_quest'
+        ? { questMode: 'daily', dailyKind: 'treasure', dailyDifficulty: 'extreme' }
+        : kind === 'battle'
+          ? { presetId: '', presetName: '', targetRuns: 0 }
+          : kind === 'power_action'
+            ? { powerAction: 'sleep' }
+            : {},
+  };
+  wf.steps.push(step);
+  expandedStepId.value = id;
+  wfAddStepMenuOpen.value = false;
+}
+
+function removeWorkflowStepDemo(stepId: string) {
+  const wf = activeWorkflow.value;
+  if (!wf) return;
+  wf.steps = wf.steps.filter((s) => s.id !== stepId);
+  if (expandedStepId.value === stepId) expandedStepId.value = '';
+  wfStepMenuId.value = '';
+}
+
+function setStepQuestMode(step: WorkflowStepConfig, mode: QuestMode) {
+  step.params.questMode = mode;
+  if (mode === 'daily') {
+    if (!step.params.dailyKind) step.params.dailyKind = 'treasure';
+    if (!step.params.dailyDifficulty) step.params.dailyDifficulty = 'extreme';
+  } else if (mode === 'grand_duel') {
+    if (!step.params.grandDuelClass) step.params.grandDuelClass = 'archer';
+    if (!step.params.grandDuelLevel) step.params.grandDuelLevel = 'VII';
+  } else if (mode === 'free_quest') {
+    if (!step.params.warId) {
+      const defWar = FREE_QUEST_WARS_DEMO[FREE_QUEST_WARS_DEMO.length - 1];
+      step.params.warId = defWar.id;
+      step.params.spotId = defWar.spots[0]?.id ?? 0;
+    }
+  }
+}
+
+function selectFreeQuestWar(step: WorkflowStepConfig, warId: number) {
+  const war = FREE_QUEST_WARS_DEMO.find((w) => w.id === warId);
+  if (!war || war.unsupportedReason) return;
+  step.params.warId = war.id;
+  step.params.spotId = war.spots[0]?.id ?? 0;
+}
+
+function getSelectedWar(step: WorkflowStepConfig) {
+  return (
+    FREE_QUEST_WARS_DEMO.find((w) => w.id === step.params.warId) ??
+    FREE_QUEST_WARS_DEMO[FREE_QUEST_WARS_DEMO.length - 1]
+  );
+}
+
+function pickDemoCustomImage(step: WorkflowStepConfig) {
+  step.params.customQuestImagePath = 'C:\\BB\\templates\\event_90pp_entry.png';
+}
+
+function onStepDragStart(step: WorkflowStepConfig, idx: number, ev: DragEvent) {
+  wfDragStepId.value = step.id;
+  wfDragFromIdx.value = idx;
+  wfDragOverIdx.value = idx;
+  if (ev.dataTransfer) {
+    ev.dataTransfer.effectAllowed = 'move';
+    ev.dataTransfer.setData('text/plain', step.id);
+  }
+}
+
+function onStepDragOver(idx: number, ev: DragEvent) {
+  if (!wfDragStepId.value) return;
+  ev.preventDefault();
+  wfDragOverIdx.value = idx;
+}
+
+function onStepDrop(idx: number) {
+  const wf = activeWorkflow.value;
+  if (wf && wfDragFromIdx.value >= 0 && wfDragFromIdx.value !== idx) {
+    const [moved] = wf.steps.splice(wfDragFromIdx.value, 1);
+    wf.steps.splice(idx, 0, moved);
+  }
+  wfDragStepId.value = '';
+  wfDragFromIdx.value = -1;
+  wfDragOverIdx.value = -1;
+}
+
+function onStepDragEnd() {
+  wfDragStepId.value = '';
+  wfDragFromIdx.value = -1;
+  wfDragOverIdx.value = -1;
+}
+
+function runWorkflowDemo(wf: WorkflowItem) {
   runMenuOpen.value = false;
-  const steps: string[] = [];
-  if (dailyLaunchGame.value) steps.push('启动进游戏');
-  if (dailyCraftBlueApple.value) steps.push('合成青铜果实');
-  if (dailyFreeSummon.value) steps.push('剧情池免费召唤');
-  if (dailyLaunchGame.value) {
+  closeWorkflowMenus();
+  const enabledSteps = wf.steps.filter((s) => s.enabled);
+  if (enabledSteps.length === 0) return;
+  const statuses: Record<string, 'success' | 'skipped'> = {};
+  for (const s of wf.steps) {
+    statuses[s.id] = s.enabled ? 'success' : 'skipped';
+  }
+  wfStepStatuses.value = statuses;
+  wfLastRunWorkflowId.value = wf.id;
+  const labels = enabledSteps.map((s) => lookupStepMeta(s.kind).label);
+  wfLastRunSummary.value = `已完成：${labels.join(' → ')}`;
+  if (enabledSteps.some((s) => s.kind === 'launch_game')) {
     deviceConnected.value = true;
     connectedDeviceMode.value = deviceMode.value;
   }
   logsData.value.unshift({
-    time: '2026-12-13 13:15:08',
+    time: '2026-12-15 03:50:12',
     tag: '任务',
     tone: 'live',
-    text: `日常流程已完成：${steps.join(' → ')}`,
+    text: `任务编排「${wf.name}」${wfLastRunSummary.value}`,
   });
-  activeTab.value = 'logs';
+  activeWorkflowId.value = wf.id;
+  activeTab.value = 'workflow';
+}
+
+function runSingleStepDemo(wf: WorkflowItem, step: WorkflowStepConfig) {
+  closeWorkflowMenus();
+  const label = lookupStepMeta(step.kind).label;
+  wfLastRunWorkflowId.value = wf.id;
+  wfStepStatuses.value = { [step.id]: 'success' };
+  wfLastRunSummary.value = `单步试运行完成：${label}`;
+  logsData.value.unshift({
+    time: '2026-12-15 03:51:04',
+    tag: '任务',
+    tone: 'live',
+    text: `单步执行「${label}」已完成`,
+  });
 }
 
 // ============================================================================
@@ -871,6 +1117,18 @@ interface SampleLog {
 
 const logsData = ref<SampleLog[]>([
   {
+    time: '2026-12-14 21:18:06',
+    tag: '任务',
+    tone: 'live',
+    text: '任务编排「挂机刷本一条龙」已完成：连接并启动游戏 → 前往指定副本 → 自动刷本 → 合成青铜果实',
+  },
+  {
+    time: '2026-12-14 21:12:41',
+    tag: '选关',
+    tone: 'brand',
+    text: '已进入迦勒底之门 → 每日任务 · 打开宝物库之门 · 极级，到达助战选择界面',
+  },
+  {
     time: '2026-12-13 13:05:12',
     tag: '任务',
     tone: 'live',
@@ -956,7 +1214,8 @@ const minToTray = ref(true);
 const maxBondStop = ref(true);
 const speedupSkill = ref(true);
 const autoCraftBlueApple = ref(false);
-const postAction = ref<'none' | 'close_game' | 'sleep' | 'shutdown'>('none');
+const postAction = ref<'none' | 'close_game' | 'close_emulator' | 'sleep' | 'shutdown'>('none');
+const autoCheckUpdates = ref(true);
 const preventSleep = ref(true);
 const maxRunMinutes = ref(0);
 const antiBanRandom = ref(true);
@@ -1094,7 +1353,9 @@ function checkUpdateDemo() {
           <span class="bb-win-title">BB</span>
           <button type="button" class="bb-win-status" @click="activeTab = 'device'">
             <span class="bb-win-dot" :class="{ off: !deviceConnected, running: isRunning }" />
-            <span>{{ isRunning ? '周回运行中' : deviceConnected ? activeConnectedMode.name : '未连接' }}</span>
+            <span>{{
+              isRunning ? '周回运行中' : deviceConnected ? activeConnectedMode.name : '未连接'
+            }}</span>
           </button>
         </div>
 
@@ -1147,7 +1408,7 @@ function checkUpdateDemo() {
                 v-if="!isRunning"
                 type="button"
                 class="bb-win-cta-drop"
-                aria-label="展开日常一键流程菜单"
+                aria-label="展开任务编排快捷菜单"
                 @click.stop="runMenuOpen = !runMenuOpen"
               >
                 <ChevronDown :size="12" :class="{ rotated: runMenuOpen }" />
@@ -1155,43 +1416,48 @@ function checkUpdateDemo() {
             </div>
 
             <Transition name="bb-pop-tr">
-              <div v-if="runMenuOpen && !isRunning" class="bb-daily-pop" @click.stop>
-              <label class="bb-cb-row">
-                <input v-model="dailyLaunchGame" type="checkbox" class="sr-only" />
-                <span class="bb-cb-box" :class="{ checked: dailyLaunchGame }">
-                  <svg v-if="dailyLaunchGame" viewBox="0 0 12 12" width="10" height="10" fill="none">
-                    <path d="M2.4 6.2L4.9 8.6L9.6 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
-                <span>连接并启动游戏</span>
-              </label>
-              <label class="bb-cb-row">
-                <input v-model="dailyCraftBlueApple" type="checkbox" class="sr-only" />
-                <span class="bb-cb-box" :class="{ checked: dailyCraftBlueApple }">
-                  <svg v-if="dailyCraftBlueApple" viewBox="0 0 12 12" width="10" height="10" fill="none">
-                    <path d="M2.4 6.2L4.9 8.6L9.6 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
-                <span>合成青铜果实</span>
-              </label>
-              <label class="bb-cb-row">
-                <input v-model="dailyFreeSummon" type="checkbox" class="sr-only" />
-                <span class="bb-cb-box" :class="{ checked: dailyFreeSummon }">
-                  <svg v-if="dailyFreeSummon" viewBox="0 0 12 12" width="10" height="10" fill="none">
-                    <path d="M2.4 6.2L4.9 8.6L9.6 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
-                <span>剧情池免费召唤</span>
-              </label>
-              <div class="bb-daily-sep" />
-              <button
-                type="button"
-                class="bb-daily-exec"
-                :disabled="dailyCheckedCount === 0"
-                @click="runDailyRoutineDemo"
+              <div
+                v-if="runMenuOpen && !isRunning"
+                class="bb-daily-pop bb-wf-quick-pop"
+                @click.stop
               >
-                {{ dailyCheckedCount > 0 ? `一键执行 (${dailyCheckedCount})` : '一键执行' }}
-              </button>
+                <div class="bb-wf-quick-head">
+                  <span>任务编排</span>
+                  <button
+                    type="button"
+                    class="bb-wf-quick-manage"
+                    title="管理任务编排"
+                    aria-label="管理任务编排"
+                    @click="
+                      runMenuOpen = false;
+                      activeTab = 'workflow';
+                    "
+                  >
+                    <Sliders :size="12" />
+                  </button>
+                </div>
+                <div class="bb-daily-sep" />
+                <button
+                  v-for="wf in workflows.slice(0, 6)"
+                  :key="wf.id"
+                  type="button"
+                  class="bb-wf-quick-row"
+                  @click="runWorkflowDemo(wf)"
+                >
+                  <span class="bb-wf-quick-name">{{ wf.name }}</span>
+                  <span class="bb-wf-quick-meta">
+                    <span>{{ enabledStepCount(wf) }} 步</span>
+                    <svg
+                      viewBox="0 0 10 10"
+                      width="9"
+                      height="9"
+                      class="bb-wf-play-ico"
+                      aria-hidden="true"
+                    >
+                      <path d="M2.2 1.6L8.4 5L2.2 8.4Z" fill="currentColor" />
+                    </svg>
+                  </span>
+                </button>
               </div>
             </Transition>
           </div>
@@ -1211,6 +1477,7 @@ function checkUpdateDemo() {
         @click="
           runMenuOpen = false;
           showPresetMenu = false;
+          closeWorkflowMenus();
         "
       >
         <!-- ==================== Tab 1: 自动战斗 ==================== -->
@@ -1236,18 +1503,18 @@ function checkUpdateDemo() {
                     </button>
                     <Transition name="bb-pop-tr">
                       <div v-if="showPresetMenu" class="bb-preset-pop">
-                      <div class="bb-overflow-title">本地刷本方案</div>
-                      <button
-                        v-for="p in PRESET_TEAMS"
-                        :key="p.id"
-                        type="button"
-                        class="bb-preset-opt"
-                        :class="{ active: activePresetId === p.id }"
-                        @click="applyPresetTeam(p.id)"
-                      >
-                        <span>{{ p.name }}</span>
-                        <span class="bb-preset-sub">{{ p.server }}</span>
-                      </button>
+                        <div class="bb-overflow-title">本地刷本方案</div>
+                        <button
+                          v-for="p in PRESET_TEAMS"
+                          :key="p.id"
+                          type="button"
+                          class="bb-preset-opt"
+                          :class="{ active: activePresetId === p.id }"
+                          @click="applyPresetTeam(p.id)"
+                        >
+                          <span>{{ p.name }}</span>
+                          <span class="bb-preset-sub">{{ p.server }}</span>
+                        </button>
                       </div>
                     </Transition>
                   </div>
@@ -1580,65 +1847,647 @@ function checkUpdateDemo() {
                 <RotateCcw :size="12" />
                 超出 {{ turns.length }} 回合自动续打（优先宝具 · 按默认出卡）
               </span>
-              <label class="bb-revive-toggle">
-                <span>令咒复活</span>
-                <input v-model="spellRevive" type="checkbox" class="sr-only" />
-                <span class="bb-switch" :class="{ on: spellRevive }" />
-              </label>
+              <span class="bb-foot-ver">{{ props.latestVersion }}</span>
             </div>
           </div>
 
           <!-- 内联 Chaldea 快速导入浮层 -->
           <Transition name="bb-modal-tr">
-          <div
-            v-if="showChaldeaModal"
-            class="bb-modal-backdrop"
-            @click.self="showChaldeaModal = false"
-          >
-            <div class="bb-modal-card">
-              <div class="bb-modal-head">
-                <span class="bb-pane-label">Chaldea 编队库</span>
-                <button type="button" class="bb-queue-del" @click="showChaldeaModal = false">
-                  <X :size="14" />
-                </button>
-              </div>
-              <div class="bb-modal-search">
-                <Search :size="13" />
-                <input
-                  v-model="chaldeaSearch"
-                  type="text"
-                  placeholder="搜索编队或粘贴 chaldea.center 分享链接..."
-                />
-              </div>
-              <div class="bb-modal-list">
-                <button
-                  v-for="p in filteredPresets"
-                  :key="p.id"
-                  type="button"
-                  class="bb-preset-item"
-                  @click="applyPresetTeam(p.id)"
-                >
-                  <div class="bb-preset-avas">
-                    <img
-                      v-for="sv in p.slots.slice(0, 4)"
-                      :key="sv.id"
-                      :src="asset(sv.avatar)"
-                      :alt="sv.name"
-                    />
-                  </div>
-                  <div class="bb-preset-meta">
-                    <strong>{{ p.name }}</strong>
-                    <span>{{ p.server }} · {{ p.note }}</span>
-                  </div>
-                  <span class="bb-preset-apply">导入</span>
-                </button>
+            <div
+              v-if="showChaldeaModal"
+              class="bb-modal-backdrop"
+              @click.self="showChaldeaModal = false"
+            >
+              <div class="bb-modal-card">
+                <div class="bb-modal-head">
+                  <span class="bb-pane-label">Chaldea 编队库</span>
+                  <button type="button" class="bb-queue-del" @click="showChaldeaModal = false">
+                    <X :size="14" />
+                  </button>
+                </div>
+                <div class="bb-modal-search">
+                  <Search :size="13" />
+                  <input
+                    v-model="chaldeaSearch"
+                    type="text"
+                    placeholder="搜索编队或粘贴 chaldea.center 分享链接..."
+                  />
+                </div>
+                <div class="bb-modal-list">
+                  <button
+                    v-for="p in filteredPresets"
+                    :key="p.id"
+                    type="button"
+                    class="bb-preset-item"
+                    @click="applyPresetTeam(p.id)"
+                  >
+                    <div class="bb-preset-avas">
+                      <img
+                        v-for="sv in p.slots.slice(0, 4)"
+                        :key="sv.id"
+                        :src="asset(sv.avatar)"
+                        :alt="sv.name"
+                      />
+                    </div>
+                    <div class="bb-preset-meta">
+                      <strong>{{ p.name }}</strong>
+                      <span>{{ p.server }} · {{ p.note }}</span>
+                    </div>
+                    <span class="bb-preset-apply">导入</span>
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
           </Transition>
         </div>
 
-        <!-- ==================== Tab 2: 设备连接（1:1 对齐 pages.go devicePage） ==================== -->
+        <!-- ==================== Tab 2: 任务编排（1:1 对齐 v0.7.0 workflow_page.go） ==================== -->
+        <div v-else-if="activeTab === 'workflow'" class="bb-workflow-page">
+          <!-- 左栏：任务流目录（220px, BgSurfaceSub） -->
+          <aside class="bb-wf-sidebar">
+            <div class="bb-sec-heading">
+              <span>任务流 ({{ workflows.length }})</span>
+              <button
+                type="button"
+                class="bb-mini-btn"
+                @click="
+                  wfNewFormOpen = !wfNewFormOpen;
+                  wfRenameId = '';
+                  wfDeleteConfirmId = '';
+                "
+              >
+                + 新建
+              </button>
+            </div>
+
+            <div v-if="wfNewFormOpen" class="bb-wf-new-form">
+              <input
+                v-model="wfNewName"
+                type="text"
+                maxlength="24"
+                placeholder="例如：无限池周回"
+                class="bb-input bb-wf-name-input"
+                @keydown.enter.prevent="createWorkflowDemo"
+              />
+              <div class="bb-wf-form-foot">
+                <span class="bb-wf-form-hint">回车创建</span>
+                <div class="bb-wf-form-btns">
+                  <button type="button" class="bb-mini-btn" @click="wfNewFormOpen = false">
+                    取消
+                  </button>
+                  <button type="button" class="bb-mini-btn primary" @click="createWorkflowDemo">
+                    创建
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bb-wf-list">
+              <div
+                v-for="wf in workflows"
+                :key="wf.id"
+                class="bb-wf-item"
+                :class="{ selected: activeWorkflow?.id === wf.id }"
+              >
+                <div v-if="wfRenameId === wf.id" class="bb-wf-new-form is-inline">
+                  <input
+                    v-model="wfRenameName"
+                    type="text"
+                    maxlength="24"
+                    placeholder="输入新任务流名称"
+                    class="bb-input bb-wf-name-input"
+                    @keydown.enter.prevent="commitRenameWorkflow(wf)"
+                  />
+                  <div class="bb-wf-form-foot">
+                    <span class="bb-wf-form-hint">回车保存</span>
+                    <div class="bb-wf-form-btns">
+                      <button type="button" class="bb-mini-btn" @click="wfRenameId = ''">
+                        取消
+                      </button>
+                      <button
+                        type="button"
+                        class="bb-mini-btn primary"
+                        @click="commitRenameWorkflow(wf)"
+                      >
+                        保存
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <template v-else>
+                  <div class="bb-wf-item-row">
+                    <button type="button" class="bb-wf-item-main" @click="selectWorkflow(wf.id)">
+                      <span class="bb-wf-item-name">{{ wf.name }}</span>
+                      <span class="bb-wf-item-count">{{ enabledStepCount(wf) }} 步</span>
+                    </button>
+                    <div class="bb-wf-more-wrap" @click.stop>
+                      <button
+                        type="button"
+                        class="bb-wf-more-btn"
+                        aria-label="任务流更多操作"
+                        @click="wfSidebarMenuId = wfSidebarMenuId === wf.id ? '' : wf.id"
+                      >
+                        <MoreHorizontal :size="13" />
+                      </button>
+                      <Transition name="bb-pop-tr">
+                        <div v-if="wfSidebarMenuId === wf.id" class="bb-wf-popover w-112">
+                          <button
+                            type="button"
+                            class="bb-wf-pop-item"
+                            @click="startRenameWorkflow(wf)"
+                          >
+                            重命名
+                          </button>
+                          <button
+                            type="button"
+                            class="bb-wf-pop-item"
+                            @click="duplicateWorkflowDemo(wf)"
+                          >
+                            复制
+                          </button>
+                          <template v-if="workflows.length > 1">
+                            <div class="bb-daily-sep" />
+                            <button
+                              type="button"
+                              class="bb-wf-pop-item danger"
+                              @click="
+                                wfSidebarMenuId = '';
+                                wfDeleteConfirmId = wf.id;
+                              "
+                            >
+                              删除
+                            </button>
+                          </template>
+                        </div>
+                      </Transition>
+                    </div>
+                  </div>
+
+                  <div v-if="wfDeleteConfirmId === wf.id" class="bb-wf-del-confirm">
+                    <span>确认删除？</span>
+                    <div class="bb-wf-form-btns">
+                      <button type="button" class="bb-wf-ghost-btn" @click="wfDeleteConfirmId = ''">
+                        取消
+                      </button>
+                      <button
+                        type="button"
+                        class="bb-wf-ghost-btn danger"
+                        @click="deleteWorkflowDemo(wf.id)"
+                      >
+                        确认删除
+                      </button>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </aside>
+
+          <!-- 右栏：当前任务流步骤与底部状态栏 -->
+          <div v-if="activeWorkflow" class="bb-wf-detail">
+            <div class="bb-sec-heading">
+              <span>
+                {{ activeWorkflow.name }} · 已启用 {{ enabledStepCount(activeWorkflow) }} /
+                {{ activeWorkflow.steps.length }} 步
+              </span>
+              <div class="bb-sec-actions">
+                <div class="bb-wf-add-wrap" @click.stop>
+                  <button
+                    type="button"
+                    class="bb-mini-btn bb-wf-add-trigger"
+                    @click="
+                      wfStepMenuId = '';
+                      wfAddStepMenuOpen = !wfAddStepMenuOpen;
+                    "
+                  >
+                    <Plus :size="11" />
+                    <span>添加步骤</span>
+                  </button>
+                  <Transition name="bb-pop-tr">
+                    <div v-if="wfAddStepMenuOpen" class="bb-wf-popover bb-wf-add-pop">
+                      <template v-for="(cat, ci) in WORKFLOW_CATEGORIES" :key="cat">
+                        <div v-if="ci > 0" class="bb-daily-sep" />
+                        <div class="bb-wf-pop-sec">{{ cat }}</div>
+                        <button
+                          v-for="meta in WORKFLOW_STEP_METAS.filter((m) => m.category === cat)"
+                          :key="meta.kind"
+                          type="button"
+                          class="bb-wf-pop-item"
+                          :class="{ danger: meta.danger }"
+                          @click="addWorkflowStepDemo(meta.kind)"
+                        >
+                          {{ meta.label }}
+                        </button>
+                      </template>
+                    </div>
+                  </Transition>
+                </div>
+                <button
+                  type="button"
+                  class="bb-mini-btn primary"
+                  @click="runWorkflowDemo(activeWorkflow)"
+                >
+                  执行任务流
+                </button>
+              </div>
+            </div>
+
+            <div class="bb-wf-steps">
+              <div v-if="activeWorkflow.steps.length === 0" class="bb-wf-empty">
+                <strong>当前任务流暂无步骤</strong>
+                <span>点击右上角「添加步骤」组合启动、编队、刷本、合果、抽卡与收尾动作</span>
+              </div>
+
+              <div
+                v-for="(step, idx) in activeWorkflow.steps"
+                :key="step.id"
+                class="bb-wf-step-wrap"
+                :class="{
+                  'is-dragging': wfDragStepId === step.id,
+                  'drop-before':
+                    wfDragStepId &&
+                    wfDragStepId !== step.id &&
+                    wfDragOverIdx === idx &&
+                    wfDragFromIdx > idx,
+                  'drop-after':
+                    wfDragStepId &&
+                    wfDragStepId !== step.id &&
+                    wfDragOverIdx === idx &&
+                    wfDragFromIdx < idx,
+                }"
+                draggable="true"
+                @dragstart="onStepDragStart(step, idx, $event)"
+                @dragover="onStepDragOver(idx, $event)"
+                @drop.prevent="onStepDrop(idx)"
+                @dragend="onStepDragEnd"
+              >
+                <div class="bb-wf-step-row">
+                  <div
+                    class="bb-wf-step-left"
+                    @click="expandedStepId = expandedStepId === step.id ? '' : step.id"
+                  >
+                    <span class="bb-wf-grip" title="拖拽排序" aria-hidden="true">
+                      <i /><i /><i /><i /><i /><i />
+                    </span>
+                    <span class="bb-wf-idx">{{ String(idx + 1).padStart(2, '0') }}</span>
+                    <span
+                      v-if="wfLastRunWorkflowId === activeWorkflow.id && wfStepStatuses[step.id]"
+                      class="bb-wf-rt-dot"
+                      :class="wfStepStatuses[step.id]"
+                    />
+                    <div class="bb-wf-step-info">
+                      <div class="bb-wf-step-title-row">
+                        <span
+                          class="bb-wf-step-title"
+                          :class="{
+                            disabled: !step.enabled,
+                            danger: step.enabled && lookupStepMeta(step.kind).danger,
+                          }"
+                        >
+                          {{ lookupStepMeta(step.kind).label }}
+                        </span>
+                        <span
+                          v-if="
+                            wfLastRunWorkflowId === activeWorkflow.id && wfStepStatuses[step.id]
+                          "
+                          class="bb-wf-rt-label"
+                          :class="wfStepStatuses[step.id]"
+                        >
+                          {{ wfStepStatuses[step.id] === 'success' ? '已完成' : '已停用' }}
+                        </span>
+                      </div>
+                      <span class="bb-wf-step-summary">{{ formatWorkflowStepSummary(step) }}</span>
+                    </div>
+                  </div>
+
+                  <div class="bb-wf-step-right" @click.stop>
+                    <label class="bb-led-label">
+                      <input v-model="step.enabled" type="checkbox" class="sr-only" />
+                      <span class="bb-switch sm" :class="{ on: step.enabled }" />
+                    </label>
+                    <div class="bb-wf-more-wrap">
+                      <button
+                        type="button"
+                        class="bb-wf-more-btn"
+                        aria-label="步骤更多操作"
+                        @click="
+                          wfAddStepMenuOpen = false;
+                          wfStepMenuId = wfStepMenuId === step.id ? '' : step.id;
+                        "
+                      >
+                        <MoreHorizontal :size="13" />
+                      </button>
+                      <Transition name="bb-pop-tr">
+                        <div v-if="wfStepMenuId === step.id" class="bb-wf-popover w-132">
+                          <button
+                            type="button"
+                            class="bb-wf-pop-item with-ico"
+                            @click="runSingleStepDemo(activeWorkflow, step)"
+                          >
+                            <Play :size="11" />
+                            <span>单独运行此步</span>
+                          </button>
+                          <button
+                            type="button"
+                            class="bb-wf-pop-item with-ico"
+                            @click="
+                              expandedStepId = expandedStepId === step.id ? '' : step.id;
+                              wfStepMenuId = '';
+                            "
+                          >
+                            <Sliders :size="11" />
+                            <span>{{
+                              expandedStepId === step.id ? '收起参数配置' : '展开参数配置'
+                            }}</span>
+                          </button>
+                          <div class="bb-daily-sep" />
+                          <button
+                            type="button"
+                            class="bb-wf-pop-item with-ico danger"
+                            @click="removeWorkflowStepDemo(step.id)"
+                          >
+                            <X :size="11" />
+                            <span>删除步骤</span>
+                          </button>
+                        </div>
+                      </Transition>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 展开的内联参数配置托盘（1:1 对齐 workflowStepEditor） -->
+                <div v-if="expandedStepId === step.id" class="bb-wf-editor">
+                  <template v-if="step.kind === 'battle' || step.kind === 'auto_form'">
+                    <div class="bb-wf-ed-row">
+                      <span class="bb-wf-ed-label">刷本方案</span>
+                      <div class="bb-wf-ed-chips">
+                        <button
+                          type="button"
+                          class="bb-solid-chip"
+                          :class="{ active: !step.params.presetId }"
+                          @click="
+                            step.params.presetId = '';
+                            step.params.presetName = '';
+                          "
+                        >
+                          跟随当前方案
+                        </button>
+                        <button
+                          v-for="p in PRESET_TEAMS"
+                          :key="p.id"
+                          type="button"
+                          class="bb-solid-chip"
+                          :class="{ active: step.params.presetId === p.id }"
+                          @click="
+                            step.params.presetId = p.id;
+                            step.params.presetName = p.name;
+                          "
+                        >
+                          {{ p.name }}
+                        </button>
+                      </div>
+                    </div>
+                  </template>
+
+                  <template v-if="step.kind === 'battle'">
+                    <div class="bb-wf-ed-row">
+                      <span class="bb-wf-ed-label">目标场次</span>
+                      <div class="bb-wf-ed-chips">
+                        <button
+                          v-for="opt in TARGET_RUN_PRESETS"
+                          :key="opt.val"
+                          type="button"
+                          class="bb-solid-chip"
+                          :class="{ active: (step.params.targetRuns ?? 0) === opt.val }"
+                          @click="step.params.targetRuns = opt.val"
+                        >
+                          {{ opt.label }}
+                        </button>
+                      </div>
+                    </div>
+                  </template>
+
+                  <template v-if="step.kind === 'navigate_quest'">
+                    <div class="bb-wf-ed-row">
+                      <span class="bb-wf-ed-label">副本分类</span>
+                      <div class="bb-wf-ed-chips">
+                        <button
+                          v-for="m in QUEST_MODES"
+                          :key="m.id"
+                          type="button"
+                          class="bb-solid-chip"
+                          :class="{ active: (step.params.questMode || 'daily') === m.id }"
+                          @click="setStepQuestMode(step, m.id)"
+                        >
+                          {{ m.label }}
+                        </button>
+                      </div>
+                    </div>
+
+                    <template v-if="(step.params.questMode || 'daily') === 'daily'">
+                      <div class="bb-wf-ed-row">
+                        <span class="bb-wf-ed-label">任务类型</span>
+                        <div class="bb-wf-ed-chips">
+                          <button
+                            v-for="k in DAILY_QUEST_KINDS"
+                            :key="k.id"
+                            type="button"
+                            class="bb-solid-chip"
+                            :class="{ active: step.params.dailyKind === k.id }"
+                            @click="step.params.dailyKind = k.id"
+                          >
+                            {{ k.label }}
+                          </button>
+                        </div>
+                      </div>
+                      <div class="bb-wf-ed-row">
+                        <span class="bb-wf-ed-label">难度等级</span>
+                        <div class="bb-wf-ed-chips">
+                          <button
+                            v-for="d in DAILY_QUEST_DIFFICULTIES"
+                            :key="d.id"
+                            type="button"
+                            class="bb-solid-chip"
+                            :class="{ active: step.params.dailyDifficulty === d.id }"
+                            @click="step.params.dailyDifficulty = d.id"
+                          >
+                            {{ d.label }}
+                          </button>
+                        </div>
+                      </div>
+                    </template>
+
+                    <template v-else-if="step.params.questMode === 'grand_duel'">
+                      <div class="bb-wf-ed-row">
+                        <span class="bb-wf-ed-label">目标职阶</span>
+                        <div class="bb-wf-ed-chips">
+                          <button
+                            v-for="c in GRAND_DUEL_CLASSES"
+                            :key="c.id"
+                            type="button"
+                            class="bb-solid-chip"
+                            :class="{ active: step.params.grandDuelClass === c.id }"
+                            @click="step.params.grandDuelClass = c.id"
+                          >
+                            {{ c.label }}
+                          </button>
+                        </div>
+                      </div>
+                      <div class="bb-wf-ed-row">
+                        <span class="bb-wf-ed-label">钻研难度</span>
+                        <div class="bb-wf-ed-chips">
+                          <button
+                            v-for="lv in GRAND_DUEL_LEVEL_OPTIONS"
+                            :key="lv.id"
+                            type="button"
+                            class="bb-solid-chip"
+                            :class="{ active: step.params.grandDuelLevel === lv.id }"
+                            @click="step.params.grandDuelLevel = lv.id"
+                          >
+                            {{ lv.label }}
+                          </button>
+                        </div>
+                      </div>
+                    </template>
+
+                    <template v-else-if="step.params.questMode === 'free_quest'">
+                      <div class="bb-wf-ed-row">
+                        <span class="bb-wf-ed-label">目标章节</span>
+                        <div class="bb-wf-ed-chips">
+                          <button
+                            v-for="w in FREE_QUEST_WARS_DEMO"
+                            :key="w.id"
+                            type="button"
+                            class="bb-solid-chip"
+                            :class="{
+                              active: !w.unsupportedReason && getSelectedWar(step).id === w.id,
+                              disabled: Boolean(w.unsupportedReason),
+                            }"
+                            :disabled="Boolean(w.unsupportedReason)"
+                            :title="w.unsupportedReason || w.label"
+                            @click="selectFreeQuestWar(step, w.id)"
+                          >
+                            {{ w.label }}
+                          </button>
+                        </div>
+                      </div>
+                      <div class="bb-wf-ed-row">
+                        <span class="bb-wf-ed-label">目标地点</span>
+                        <div class="bb-wf-ed-chips">
+                          <button
+                            v-for="sp in getSelectedWar(step).spots"
+                            :key="sp.id"
+                            type="button"
+                            class="bb-solid-chip"
+                            :class="{ active: step.params.spotId === sp.id }"
+                            @click="step.params.spotId = sp.id"
+                          >
+                            {{ sp.name }}
+                          </button>
+                        </div>
+                      </div>
+                    </template>
+
+                    <template v-else-if="step.params.questMode === 'custom_image'">
+                      <div class="bb-wf-ed-row">
+                        <span class="bb-wf-ed-label">模板文件</span>
+                        <div class="bb-wf-ed-chips">
+                          <button
+                            type="button"
+                            class="bb-solid-chip"
+                            @click="pickDemoCustomImage(step)"
+                          >
+                            选择 PNG...
+                          </button>
+                          <button
+                            v-if="step.params.customQuestImagePath"
+                            type="button"
+                            class="bb-solid-chip"
+                            @click="step.params.customQuestImagePath = ''"
+                          >
+                            清除
+                          </button>
+                          <span
+                            class="bb-wf-ed-path"
+                            :class="{ muted: !step.params.customQuestImagePath }"
+                          >
+                            {{
+                              step.params.customQuestImagePath ||
+                              '未配置（请选择 1920×1080 截取的入口小图 PNG）'
+                            }}
+                          </span>
+                        </div>
+                      </div>
+                    </template>
+                  </template>
+
+                  <template v-if="step.kind === 'power_action'">
+                    <div class="bb-wf-ed-row">
+                      <span class="bb-wf-ed-label">执行动作</span>
+                      <div class="bb-wf-ed-chips">
+                        <button
+                          type="button"
+                          class="bb-solid-chip"
+                          :class="{ active: (step.params.powerAction || 'sleep') === 'sleep' }"
+                          @click="step.params.powerAction = 'sleep'"
+                        >
+                          系统休眠
+                        </button>
+                        <button
+                          type="button"
+                          class="bb-solid-chip"
+                          :class="{ active: step.params.powerAction === 'shutdown' }"
+                          @click="step.params.powerAction = 'shutdown'"
+                        >
+                          系统关机
+                        </button>
+                      </div>
+                    </div>
+                  </template>
+
+                  <div class="bb-wf-ed-row">
+                    <span class="bb-wf-ed-label">失败策略</span>
+                    <div class="bb-wf-ed-chips">
+                      <button
+                        type="button"
+                        class="bb-solid-chip"
+                        :class="{ active: step.onError !== 'continue' }"
+                        @click="step.onError = 'stop'"
+                      >
+                        中止后续步骤
+                      </button>
+                      <button
+                        type="button"
+                        class="bb-solid-chip"
+                        :class="{ active: step.onError === 'continue' }"
+                        @click="step.onError = 'continue'"
+                      >
+                        记录并继续
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bb-wf-footer">
+              <span
+                class="bb-wf-foot-text"
+                :class="{ active: wfLastRunWorkflowId === activeWorkflow.id && wfLastRunSummary }"
+              >
+                {{
+                  wfLastRunWorkflowId === activeWorkflow.id && wfLastRunSummary
+                    ? `上次运行：${wfLastRunSummary}`
+                    : '拖动步骤调整顺序 · 点击步骤展开参数配置'
+                }}
+              </span>
+              <span class="bb-foot-ver">{{ props.latestVersion }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== Tab 3: 设备连接（1:1 对齐 device_page.go） ==================== -->
         <div v-else-if="activeTab === 'device'" class="bb-device-page">
           <aside class="bb-dev-left">
             <div class="bb-sec-heading">
@@ -1835,19 +2684,19 @@ function checkUpdateDemo() {
                 </button>
                 <Transition name="bb-pop-tl">
                   <div v-if="logOverflowOpen" class="bb-overflow-pop">
-                  <div class="bb-overflow-title">更多日志分类</div>
-                  <div class="bb-overflow-row">
-                    <button
-                      v-for="ot in OVERFLOW_LOG_TAGS"
-                      :key="ot"
-                      type="button"
-                      class="bb-chip-btn"
-                      :class="{ active: logFilter === ot }"
-                      @click="selectLogFilter(ot)"
-                    >
-                      {{ ot }}
-                    </button>
-                  </div>
+                    <div class="bb-overflow-title">更多日志分类</div>
+                    <div class="bb-overflow-row">
+                      <button
+                        v-for="ot in OVERFLOW_LOG_TAGS"
+                        :key="ot"
+                        type="button"
+                        class="bb-chip-btn"
+                        :class="{ active: logFilter === ot }"
+                        @click="selectLogFilter(ot)"
+                      >
+                        {{ ot }}
+                      </button>
+                    </div>
                   </div>
                 </Transition>
               </div>
@@ -1892,11 +2741,7 @@ function checkUpdateDemo() {
             <Transition name="bb-drawer-tr">
               <div v-if="statsExpanded" class="bb-stats-drawer" @click.stop>
                 <div class="bb-stats-ear-row">
-                  <button
-                    type="button"
-                    class="bb-stats-ear is-open"
-                    @click="statsExpanded = false"
-                  >
+                  <button type="button" class="bb-stats-ear is-open" @click="statsExpanded = false">
                     效率面板 ▾
                   </button>
                 </div>
@@ -1956,7 +2801,9 @@ function checkUpdateDemo() {
                         <span>单场均时 / 总耗时</span>
                         <span class="bb-kpi-tag muted">{{ turns.length }}T</span>
                       </div>
-                      <strong class="bb-kpi-big">{{ formatDurationShort(sessionStats.avgSec) }}</strong>
+                      <strong class="bb-kpi-big">{{
+                        formatDurationShort(sessionStats.avgSec)
+                      }}</strong>
                       <span class="bb-kpi-foot">
                         总耗时 {{ formatDurationShort(sessionStats.totalSec) }} · 最快
                         {{ formatDurationShort(sessionStats.bestSec) }}
@@ -1972,16 +2819,15 @@ function checkUpdateDemo() {
                         金 {{ sessionStats.goldApples }} · 银 {{ sessionStats.silverApples }} · 蓝
                         {{ sessionStats.blueApples }} · 铜 {{ sessionStats.bronzeApples }}
                       </strong>
-                      <span class="bb-kpi-foot">助战刷新 {{ sessionStats.assistRefreshes }} 次</span>
+                      <span class="bb-kpi-foot"
+                        >助战刷新 {{ sessionStats.assistRefreshes }} 次</span
+                      >
                     </div>
 
                     <div class="bb-kpi-cell no-border">
                       <div class="bb-kpi-head">
                         <span>异常恢复</span>
-                        <span
-                          class="bb-kpi-tag"
-                          :class="statsTotalRecovers > 0 ? 'gold' : 'live'"
-                        >
+                        <span class="bb-kpi-tag" :class="statsTotalRecovers > 0 ? 'gold' : 'live'">
                           {{ statsTotalRecovers > 0 ? '已恢复' : '稳定' }}
                         </span>
                       </div>
@@ -2125,6 +2971,17 @@ function checkUpdateDemo() {
 
             <div class="bb-field-row">
               <span class="bb-field-label with-ico">
+                <img :src="spellWatermark" alt="" aria-hidden="true" class="bb-set-spell-ico" />
+                <span>战败时使用令咒复活</span>
+              </span>
+              <label class="bb-led-label">
+                <input v-model="spellRevive" type="checkbox" class="sr-only" />
+                <span class="bb-switch sm" :class="{ on: spellRevive }" />
+              </label>
+            </div>
+
+            <div class="bb-field-row">
+              <span class="bb-field-label with-ico">
                 <span>结束后剩余体力合青铜果实</span>
                 <Info :size="13" class="bb-info-ico" />
               </span>
@@ -2159,6 +3016,14 @@ function checkUpdateDemo() {
                 <button
                   type="button"
                   class="bb-seg-btn"
+                  :class="{ active: postAction === 'close_emulator' }"
+                  @click="postAction = 'close_emulator'"
+                >
+                  关模拟器
+                </button>
+                <button
+                  type="button"
+                  class="bb-seg-btn"
                   :class="{ active: postAction === 'sleep' }"
                   @click="postAction = 'sleep'"
                 >
@@ -2175,7 +3040,11 @@ function checkUpdateDemo() {
               </div>
             </div>
 
-            <button type="button" class="bb-field-row bb-field-clickable" @click="showNotifyModal = true">
+            <button
+              type="button"
+              class="bb-field-row bb-field-clickable"
+              @click="showNotifyModal = true"
+            >
               <span class="bb-field-label">远程通知</span>
               <span class="bb-notify-summary">
                 <span class="bb-notify-dot" :class="{ on: notifyEnabled }" />
@@ -2281,6 +3150,13 @@ function checkUpdateDemo() {
                     </button>
                   </div>
                   <div class="bb-field-row">
+                    <span class="bb-field-label">自动检查更新</span>
+                    <label class="bb-led-label">
+                      <input v-model="autoCheckUpdates" type="checkbox" class="sr-only" />
+                      <span class="bb-switch sm" :class="{ on: autoCheckUpdates }" />
+                    </label>
+                  </div>
+                  <div class="bb-field-row">
                     <span class="bb-field-label">官网</span>
                     <a
                       :href="GITHUB_RELEASES_URL"
@@ -2306,139 +3182,135 @@ function checkUpdateDemo() {
 
           <!-- 远程通知配置浮层（1:1 对齐实机 internal/app/notify.go） -->
           <Transition name="bb-modal-tr">
-          <div
-            v-if="showNotifyModal"
-            class="bb-modal-backdrop"
-            @click.self="showNotifyModal = false"
-          >
-            <div class="bb-modal-card bb-notify-modal">
-              <div class="bb-notify-head">
-                <div class="bb-notify-title-col">
-                  <strong class="bb-notify-title">远程通知</strong>
-                  <span class="bb-notify-subtitle">
-                    离开电脑挂机时，通过 Webhook 推送刷本结果与异常提醒
-                  </span>
+            <div
+              v-if="showNotifyModal"
+              class="bb-modal-backdrop"
+              @click.self="showNotifyModal = false"
+            >
+              <div class="bb-modal-card bb-notify-modal">
+                <div class="bb-notify-head">
+                  <div class="bb-notify-title-col">
+                    <strong class="bb-notify-title">远程通知</strong>
+                    <span class="bb-notify-subtitle">
+                      离开电脑挂机时，通过 Webhook 推送刷本结果与异常提醒
+                    </span>
+                  </div>
+                  <label class="bb-led-label">
+                    <input v-model="notifyEnabled" type="checkbox" class="sr-only" />
+                    <span class="bb-switch" :class="{ on: notifyEnabled }" />
+                  </label>
                 </div>
-                <label class="bb-led-label">
-                  <input v-model="notifyEnabled" type="checkbox" class="sr-only" />
-                  <span class="bb-switch" :class="{ on: notifyEnabled }" />
-                </label>
-              </div>
 
-              <div class="bb-notify-form">
-                <div class="bb-notify-section">
-                  <span class="bb-notify-label">推送渠道</span>
-                  <div class="bb-notify-chips">
-                    <button
-                      v-for="ch in NOTIFY_CHANNELS"
-                      :key="ch.id"
-                      type="button"
-                      class="bb-solid-chip"
-                      :class="{ active: notifyChannel === ch.id }"
-                      @click="selectNotifyChannel(ch.id)"
-                    >
-                      {{ ch.label }}
-                    </button>
+                <div class="bb-notify-form">
+                  <div class="bb-notify-section">
+                    <span class="bb-notify-label">推送渠道</span>
+                    <div class="bb-notify-chips">
+                      <button
+                        v-for="ch in NOTIFY_CHANNELS"
+                        :key="ch.id"
+                        type="button"
+                        class="bb-solid-chip"
+                        :class="{ active: notifyChannel === ch.id }"
+                        @click="selectNotifyChannel(ch.id)"
+                      >
+                        {{ ch.label }}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="bb-notify-section">
+                    <div class="bb-notify-label-row">
+                      <span class="bb-notify-label">{{
+                        currentNotifyChannelMeta.targetLabel
+                      }}</span>
+                      <button
+                        type="button"
+                        class="bb-mini-btn"
+                        @click="notifyShowSecret = !notifyShowSecret"
+                      >
+                        {{ notifyShowSecret ? '隐藏' : '显示' }}
+                      </button>
+                    </div>
+                    <input
+                      v-model="notifyTarget"
+                      type="text"
+                      autocomplete="off"
+                      spellcheck="false"
+                      data-1p-ignore="true"
+                      data-lpignore="true"
+                      :placeholder="currentNotifyChannelMeta.placeholder"
+                      class="bb-notify-input"
+                      :class="{ 'is-masked': !notifyShowSecret }"
+                    />
+                    <span class="bb-notify-hint">
+                      仅保存在本机配置中，不会写入运行日志或随方案、诊断包导出。
+                    </span>
+                  </div>
+
+                  <div v-if="currentNotifyChannelMeta.needsTemplate" class="bb-notify-section">
+                    <div class="bb-notify-label-row">
+                      <span class="bb-notify-label">JSON 请求模板</span>
+                      <span class="bb-notify-hint"
+                        >占位符：&#123;&#123;title&#125;&#125; / &#123;&#123;body&#125;&#125;</span
+                      >
+                    </div>
+                    <input v-model="notifyTemplate" type="text" class="bb-notify-input" />
+                  </div>
+
+                  <div class="bb-notify-section">
+                    <span class="bb-notify-label">触发事件</span>
+                    <div class="bb-notify-chips">
+                      <button
+                        type="button"
+                        class="bb-solid-chip"
+                        :class="{ active: notifyEvents.done }"
+                        @click="notifyEvents.done = !notifyEvents.done"
+                      >
+                        刷本完成
+                      </button>
+                      <button
+                        type="button"
+                        class="bb-solid-chip"
+                        :class="{ active: notifyEvents.error }"
+                        @click="notifyEvents.error = !notifyEvents.error"
+                      >
+                        异常停机
+                      </button>
+                      <button
+                        type="button"
+                        class="bb-solid-chip"
+                        :class="{ active: notifyEvents.teamVerify }"
+                        @click="notifyEvents.teamVerify = !notifyEvents.teamVerify"
+                      >
+                        编队校验失败
+                      </button>
+                      <button
+                        type="button"
+                        class="bb-solid-chip"
+                        :class="{ active: notifyEvents.maxBond }"
+                        @click="notifyEvents.maxBond = !notifyEvents.maxBond"
+                      >
+                        满羁绊停止
+                      </button>
+                    </div>
+                  </div>
+
+                  <div v-if="notifyTestSent" class="bb-notify-banner">
+                    <strong>已发送</strong>
+                    <span>测试通知已发送</span>
                   </div>
                 </div>
 
-                <div class="bb-notify-section">
-                  <div class="bb-notify-label-row">
-                    <span class="bb-notify-label">{{ currentNotifyChannelMeta.targetLabel }}</span>
-                    <button
-                      type="button"
-                      class="bb-mini-btn"
-                      @click="notifyShowSecret = !notifyShowSecret"
-                    >
-                      {{ notifyShowSecret ? '隐藏' : '显示' }}
-                    </button>
-                  </div>
-                  <input
-                    v-model="notifyTarget"
-                    type="text"
-                    autocomplete="off"
-                    spellcheck="false"
-                    data-1p-ignore="true"
-                    data-lpignore="true"
-                    :placeholder="currentNotifyChannelMeta.placeholder"
-                    class="bb-notify-input"
-                    :class="{ 'is-masked': !notifyShowSecret }"
-                  />
-                  <span class="bb-notify-hint">
-                    仅保存在本机配置中，不会写入运行日志或随方案、诊断包导出。
-                  </span>
+                <div class="bb-notify-foot">
+                  <button type="button" class="bb-mini-btn" @click="sendTestNotifyDemo">
+                    发送测试通知
+                  </button>
+                  <button type="button" class="bb-notify-done-btn" @click="showNotifyModal = false">
+                    完成
+                  </button>
                 </div>
-
-                <div v-if="currentNotifyChannelMeta.needsTemplate" class="bb-notify-section">
-                  <div class="bb-notify-label-row">
-                    <span class="bb-notify-label">JSON 请求模板</span>
-                    <span class="bb-notify-hint">占位符：&#123;&#123;title&#125;&#125; / &#123;&#123;body&#125;&#125;</span>
-                  </div>
-                  <input
-                    v-model="notifyTemplate"
-                    type="text"
-                    class="bb-notify-input"
-                  />
-                </div>
-
-                <div class="bb-notify-section">
-                  <span class="bb-notify-label">触发事件</span>
-                  <div class="bb-notify-chips">
-                    <button
-                      type="button"
-                      class="bb-solid-chip"
-                      :class="{ active: notifyEvents.done }"
-                      @click="notifyEvents.done = !notifyEvents.done"
-                    >
-                      刷本完成
-                    </button>
-                    <button
-                      type="button"
-                      class="bb-solid-chip"
-                      :class="{ active: notifyEvents.error }"
-                      @click="notifyEvents.error = !notifyEvents.error"
-                    >
-                      异常停机
-                    </button>
-                    <button
-                      type="button"
-                      class="bb-solid-chip"
-                      :class="{ active: notifyEvents.teamVerify }"
-                      @click="notifyEvents.teamVerify = !notifyEvents.teamVerify"
-                    >
-                      编队校验失败
-                    </button>
-                    <button
-                      type="button"
-                      class="bb-solid-chip"
-                      :class="{ active: notifyEvents.maxBond }"
-                      @click="notifyEvents.maxBond = !notifyEvents.maxBond"
-                    >
-                      满羁绊停止
-                    </button>
-                  </div>
-                </div>
-
-                <div v-if="notifyTestSent" class="bb-notify-banner">
-                  <strong>已发送</strong>
-                  <span>测试通知已发送</span>
-                </div>
-              </div>
-
-              <div class="bb-notify-foot">
-                <button type="button" class="bb-mini-btn" @click="sendTestNotifyDemo">
-                  发送测试通知
-                </button>
-                <button
-                  type="button"
-                  class="bb-notify-done-btn"
-                  @click="showNotifyModal = false"
-                >
-                  完成
-                </button>
               </div>
             </div>
-          </div>
           </Transition>
         </div>
       </div>
