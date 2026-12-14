@@ -3338,13 +3338,7 @@ code {
     #000 82%,
     transparent 100%
   );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 18%,
-    #000 82%,
-    transparent 100%
-  );
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
 
 .bb-roll-strip {
@@ -3714,4 +3708,644 @@ code {
 
 .bb-notify-done-btn:hover {
   opacity: 0.92;
+}
+
+/* ============================================================================
+ * BB v0.7.0 1:1 复刻补充样式：任务编排双栏、顶栏快捷流菜单、底栏版本与令咒图标
+ * ========================================================================== */
+.bb-foot-ver {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.bb-set-spell-ico {
+  width: 13px;
+  height: 13px;
+  object-fit: contain;
+  opacity: 0.78;
+}
+
+/* 顶栏「开始」右侧任务编排快捷下拉（1:1 对齐 daily_routine.go + 4 层极淡扩散阴影） */
+.bb-wf-quick-pop {
+  min-width: 204px;
+  padding: 4px;
+  gap: 1px;
+  border-color: var(--line-ctrl);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.05),
+    0 3px 3px rgba(0, 0, 0, 0.05),
+    0 6px 6px rgba(0, 0, 0, 0.05),
+    0 12px 12px rgba(0, 0, 0, 0.05);
+}
+
+.bb-wf-quick-head {
+  height: 20px;
+  padding: 0 2px 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.bb-wf-quick-manage {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    transform 100ms ease;
+}
+
+.bb-wf-quick-manage:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.bb-wf-quick-manage:active {
+  transform: scale(0.92);
+}
+
+.bb-wf-quick-row {
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 11.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 120ms ease;
+}
+
+.bb-wf-quick-row:hover {
+  background: var(--bg-subtle);
+}
+
+.bb-wf-quick-name {
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bb-wf-quick-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.bb-wf-play-ico {
+  color: var(--accent-brand);
+}
+
+/* Tab 2: 任务编排全宽双栏（1:1 对齐 workflow_page.go） */
+.bb-workflow-page {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg-canvas);
+}
+
+.bb-wf-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  height: 100%;
+  background: var(--bg-chrome);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.bb-wf-new-form {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.bb-wf-new-form.is-inline {
+  padding: 9px 12px;
+  gap: 7px;
+  border-bottom: 0;
+}
+
+.bb-wf-name-input {
+  width: 100%;
+  height: 28px;
+  font-size: 11.5px;
+}
+
+.bb-wf-form-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bb-wf-form-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.bb-wf-form-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bb-wf-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.bb-wf-item {
+  position: relative;
+  border-bottom: 1px solid var(--line-soft);
+  transition: background 120ms ease;
+}
+
+.bb-wf-item:hover {
+  background: var(--bg-subtle);
+}
+
+.bb-wf-item.selected {
+  background: var(--bg-canvas);
+}
+
+.bb-wf-item.selected::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2.5px;
+  background: var(--accent-brand);
+}
+
+.bb-wf-item-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.bb-wf-item-main {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 10px 4px 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.bb-wf-item-name {
+  min-width: 0;
+  flex: 1;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bb-wf-item.selected .bb-wf-item-name {
+  font-weight: 600;
+}
+
+.bb-wf-item-count {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.bb-wf-more-wrap {
+  position: relative;
+  padding-right: 8px;
+  flex-shrink: 0;
+}
+
+.bb-wf-step-right .bb-wf-more-wrap {
+  padding-right: 0;
+}
+
+.bb-wf-more-btn {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    color 120ms ease;
+}
+
+.bb-wf-more-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.bb-wf-del-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 8px 10px 14px;
+  font-size: 11px;
+  color: var(--card-b);
+}
+
+.bb-wf-ghost-btn {
+  border: 0;
+  background: transparent;
+  padding: 2px 6px;
+  border-radius: var(--radius-btn);
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.bb-wf-ghost-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.bb-wf-ghost-btn.danger {
+  color: var(--card-b);
+  font-weight: 600;
+}
+
+/* 通用 4 层微阴影浮层菜单 */
+.bb-wf-popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 40;
+  padding: 4px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--line-ctrl);
+  border-radius: var(--radius-slot);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.05),
+    0 3px 3px rgba(0, 0, 0, 0.05),
+    0 6px 6px rgba(0, 0, 0, 0.05),
+    0 12px 12px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.bb-wf-popover.w-112 {
+  width: 112px;
+}
+
+.bb-wf-popover.w-132 {
+  width: 132px;
+}
+
+.bb-wf-add-wrap {
+  position: relative;
+}
+
+.bb-wf-add-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bb-wf-add-pop {
+  width: 210px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.bb-wf-pop-sec {
+  padding: 4px 8px 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.bb-wf-pop-item {
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 100ms ease;
+}
+
+.bb-wf-pop-item:hover {
+  background: var(--bg-subtle);
+}
+
+.bb-wf-pop-item.danger {
+  color: var(--card-b);
+}
+
+/* 右栏步骤面板 */
+.bb-wf-detail {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-canvas);
+}
+
+.bb-wf-steps {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.bb-wf-empty {
+  padding: 36px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.bb-wf-empty strong {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.bb-wf-empty span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.bb-wf-step-wrap {
+  position: relative;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.bb-wf-step-wrap.is-dragging {
+  opacity: 0.45;
+  background: var(--bg-chrome);
+  outline: 1px dashed var(--line-ctrl);
+  outline-offset: -5px;
+}
+
+.bb-wf-step-wrap.drop-before::before,
+.bb-wf-step-wrap.drop-after::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent-brand);
+  z-index: 5;
+}
+
+.bb-wf-step-wrap.drop-before::before {
+  top: 0;
+}
+
+.bb-wf-step-wrap.drop-after::after {
+  bottom: 0;
+}
+
+.bb-wf-step-row {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 120ms ease;
+}
+
+.bb-wf-step-row:hover {
+  background: var(--bg-subtle);
+}
+
+.bb-wf-step-left {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 6px 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.bb-wf-grip {
+  width: 18px;
+  height: 28px;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 2px);
+  grid-template-rows: repeat(3, 2px);
+  gap: 3px 3px;
+  align-content: center;
+  justify-content: center;
+  cursor: grab;
+}
+
+.bb-wf-grip i {
+  display: block;
+  width: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--text-muted);
+}
+
+.bb-wf-idx {
+  width: 20px;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.bb-wf-rt-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--text-muted);
+}
+
+.bb-wf-rt-dot.success {
+  background: var(--accent-live);
+}
+
+.bb-wf-step-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bb-wf-step-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bb-wf-step-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bb-wf-step-title.disabled {
+  color: var(--text-muted);
+}
+
+.bb-wf-step-title.danger {
+  color: var(--card-b);
+}
+
+.bb-wf-rt-label {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.bb-wf-rt-label.success {
+  color: var(--accent-live);
+}
+
+.bb-wf-step-summary {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bb-wf-step-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px 8px 4px;
+  flex-shrink: 0;
+}
+
+/* 展开的内联参数配置托盘（左边距 64px 对齐步骤标题左缘） */
+.bb-wf-editor {
+  padding: 10px 12px 10px 64px;
+  background: var(--bg-chrome);
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bb-wf-ed-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.bb-wf-ed-label {
+  width: 52px;
+  flex-shrink: 0;
+  padding-top: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.bb-wf-ed-chips {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.bb-solid-chip.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bb-wf-ed-path {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 320px;
+}
+
+.bb-wf-ed-path.muted {
+  color: var(--text-muted);
+}
+
+/* 右栏底部 30px 纯平状态栏 */
+.bb-wf-footer {
+  height: 30px;
+  flex-shrink: 0;
+  padding: 0 14px;
+  background: var(--bg-chrome);
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bb-wf-foot-text {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bb-wf-foot-text.active {
+  color: var(--text-secondary);
 }
