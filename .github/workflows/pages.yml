@@ -50,7 +50,7 @@ jobs:
 
       - name: Build static SEO site
         env:
-          BASE_PATH: /BB-release/
+          BASE_PATH: /FBB-release/
           SITE_URL: https://bb.qiyuor2.me/
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

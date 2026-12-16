@@ -290,7 +290,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
             <article v-for="rel in visibleReleases" :key="rel.tag" class="release-row">
               <div class="release-meta">
                 <a
-                  :href="`https://github.com/QiYuOr2/BB-release/releases/tag/${rel.tag}`"
+                  :href="`https://github.com/QiYuOr2/FBB-release/releases/tag/${rel.tag}`"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="release-tag"
@@ -369,12 +369,16 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
           >
             设计规范
           </a>
-          <a href="https://github.com/QiYuOr2/BB-release" target="_blank" rel="noopener noreferrer">
+          <a
+            href="https://github.com/QiYuOr2/FBB-release"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             GitHub
           </a>
           <a :href="GITHUB_RELEASES_URL" target="_blank" rel="noopener noreferrer">Releases</a>
           <a
-            href="https://github.com/QiYuOr2/BB-release/releases/latest/download/install.ps1"
+            href="https://github.com/QiYuOr2/FBB-release/releases/latest/download/install.ps1"
             target="_blank"
             rel="noopener noreferrer"
           >

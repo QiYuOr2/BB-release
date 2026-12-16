@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.resolve(__dirname, '../src/data/releases.json');
-const REPO_SLUG = process.env.BB_RELEASE_REPO || 'QiYuOr2/BB-release';
+const REPO_SLUG = process.env.BB_RELEASE_REPO || 'QiYuOr2/FBB-release';
 
 function inferSeries(tag) {
   if (tag.startsWith('v0.1')) return 'v0.1';
@@ -132,7 +132,7 @@ async function main() {
       .map((raw) => {
         const existing = existingByTag.get(raw.tag_name);
         const assets = raw.assets ?? [];
-        const installer = assets.find((a) => /^bb-setup-.*\.exe$/i.test(a.name));
+        const installer = assets.find((a) => /^f?bb-setup-.*\.exe$/i.test(a.name));
         const hasDelta = assets.some((a) => a.name.endsWith('.delta'));
         const parsed = parseReleaseNotes(raw.body);
         const highlights =

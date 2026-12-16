@@ -113,7 +113,7 @@ function onSwitchTheme(id: ThemeStyleId, ev: MouseEvent) {
             </div>
             <h1 class="spec-cover-title">FBB 桌面端视觉设计规范</h1>
             <p class="spec-cover-desc">
-              直接提取自 <code>QiYuOr2/BB</code> 的 <code>ui/theme</code> 与
+              直接提取自 <code>QiYuOr2/FBB</code> 的 <code>ui/theme</code> 与
               <code>ui/widgets</code>
               源码令牌。以「去卡片化纯平哑光、1px 实色结构线、数据驱动主题特征」为核心准则，支持
               默认、Samurai Remnant、EXTRA Record、strange Fake 四套视觉体系即时切换。
