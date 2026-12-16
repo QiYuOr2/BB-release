@@ -9,11 +9,15 @@ import {
   Moon,
   ChevronDown,
   Terminal,
+  Info,
+  ShieldAlert,
+  X,
 } from 'kubai-icons-vue/line';
 import BBWindowPreview from './components/BBWindowPreview.vue';
 import DesignSpecPage from './components/DesignSpecPage.vue';
 import { useTheme } from './composables/useTheme';
 import { useReleases } from './composables/useReleases';
+import { useAnnouncement } from './composables/useAnnouncement';
 import { BB_THEMES, type ThemeStyleId } from './data/themes';
 import { CAPABILITIES, CHANNELS, FAQS } from './data/siteContent';
 import { GITHUB_RELEASES_URL } from './data/releases';
@@ -34,6 +38,7 @@ const {
   latestInstallPs1Url,
   latestInstallPs1Cmd,
 } = useReleases();
+const { activeAnnouncement, dismissAnnouncement } = useAnnouncement(latestVersion, styleId);
 
 const rootAsset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
 const basePath = import.meta.env.BASE_URL.replace(/\/+$/, '');
@@ -127,6 +132,55 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
   <div class="site-root">
     <!-- 简洁纯平顶栏 -->
     <header class="site-header">
+      <div
+        v-if="activeAnnouncement"
+        class="site-announcement"
+        :data-level="activeAnnouncement.level"
+        role="status"
+      >
+        <div class="container site-announcement-inner">
+          <div class="site-announcement-main">
+            <ShieldAlert
+              v-if="activeAnnouncement.level === 'warn' || activeAnnouncement.level === 'danger'"
+              :size="13"
+              class="site-announcement-ico"
+              aria-hidden="true"
+            />
+            <Info v-else :size="13" class="site-announcement-ico" aria-hidden="true" />
+            <span class="site-announcement-text">{{ activeAnnouncement.text }}</span>
+            <a
+              v-if="activeAnnouncement.linkHref && activeAnnouncement.isExternalLink"
+              :href="activeAnnouncement.linkHref"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="site-announcement-link"
+            >
+              <span>查看详情</span>
+              <ArrowUpRight :size="12" aria-hidden="true" />
+            </a>
+            <a
+              v-else-if="activeAnnouncement.linkHref"
+              :href="activeAnnouncement.linkHref"
+              class="site-announcement-link"
+              @click="navigateTo('home', $event, activeAnnouncement.linkHref)"
+            >
+              <span>查看详情</span>
+              <ArrowUpRight :size="12" aria-hidden="true" />
+            </a>
+          </div>
+          <button
+            v-if="activeAnnouncement.dismissible && activeAnnouncement.id"
+            type="button"
+            class="site-announcement-close"
+            aria-label="关闭公告"
+            title="关闭此公告"
+            @click="dismissAnnouncement(activeAnnouncement.id)"
+          >
+            <X :size="13" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
       <div class="container header-inner">
         <a :href="homeHref" class="brand-link" @click="navigateTo('home', $event)">
           <img :src="rootAsset('logo.svg')" alt="FBB" width="22" height="22" />
