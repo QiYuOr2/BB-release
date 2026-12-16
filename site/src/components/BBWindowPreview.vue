@@ -1035,6 +1035,7 @@ const backline = computed(() => effectiveSlots.value.slice(3, 6));
 const spellWatermark = computed(() => {
   if (styleId.value === 'samurai') return asset('spell/fsr.png');
   if (styleId.value === 'extra') return asset('spell/extra.png');
+  if (styleId.value === 'fake') return asset('spell/fsf.png');
   return asset('spell/fgo.png');
 });
 
@@ -1641,6 +1642,7 @@ function checkUpdateDemo() {
               :class="{
                 'is-samurai': styleId === 'samurai',
                 'is-extra': styleId === 'extra',
+                'is-fake': styleId === 'fake',
                 'is-running': isRunning,
               }"
             >
@@ -3344,37 +3346,8 @@ function checkUpdateDemo() {
         <div v-else class="bb-settings-page">
           <!-- 左栏：外观与窗口 + 刷本行为 -->
           <div class="bb-set-left">
-            <div class="bb-sec-heading"><span>外观与窗口</span></div>
-
-            <div class="bb-style-cards">
-              <button
-                v-for="t in BB_THEMES"
-                :key="t.id"
-                type="button"
-                class="bb-style-card"
-                :class="{ active: styleId === t.id }"
-                @click="onSelectThemeStyle(t.id, $event)"
-              >
-                <div class="bb-style-card-top">
-                  <img :src="rootAsset(t.spellAsset)" :alt="t.name" class="bb-style-spell" />
-                  <div class="bb-style-swatches">
-                    <span
-                      v-for="(hex, hi) in colorMode === 'dark' ? t.swatchesDark : t.swatchesLight"
-                      :key="hi"
-                      class="bb-sw-dot"
-                      :style="{ background: hex }"
-                    />
-                  </div>
-                </div>
-                <div class="bb-style-card-bot">
-                  <strong>{{ t.name }}</strong>
-                  <span>{{ t.subtitle }}</span>
-                </div>
-              </button>
-            </div>
-
-            <div class="bb-field-row">
-              <span class="bb-field-label">色彩模式</span>
+            <div class="bb-sec-heading">
+              <span>外观与窗口</span>
               <div class="bb-seg-ctrl">
                 <button
                   type="button"
@@ -3401,6 +3374,33 @@ function checkUpdateDemo() {
                   跟随系统
                 </button>
               </div>
+            </div>
+
+            <div class="bb-style-cards">
+              <button
+                v-for="t in BB_THEMES"
+                :key="t.id"
+                type="button"
+                class="bb-style-card"
+                :class="{ active: styleId === t.id }"
+                @click="onSelectThemeStyle(t.id, $event)"
+              >
+                <div class="bb-style-card-top">
+                  <img :src="rootAsset(t.spellAsset)" :alt="t.name" class="bb-style-spell" />
+                  <div class="bb-style-swatches">
+                    <span
+                      v-for="(hex, hi) in colorMode === 'dark' ? t.swatchesDark : t.swatchesLight"
+                      :key="hi"
+                      class="bb-sw-dot"
+                      :style="{ background: hex }"
+                    />
+                  </div>
+                </div>
+                <div class="bb-style-card-bot">
+                  <strong>{{ t.name }}</strong>
+                  <span>{{ t.subtitle }}</span>
+                </div>
+              </button>
             </div>
 
             <div class="bb-field-row">

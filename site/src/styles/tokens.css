@@ -3,6 +3,7 @@
  *   - ui/theme/tokens.go  (tactile: 默认 · 简洁纯平)
  *   - ui/theme/samurai.go (samurai: Samurai Remnant · 和风墨青)
  *   - ui/theme/extra.go   (extra:   EXTRA Record · 深海蓝金)
+ *   - ui/theme/fake.go    (fake:    strange Fake · 绯黑伪典)
  */
 
 :root,
@@ -286,6 +287,100 @@
   --radius-input: 0px;
   --radius-slot: 0px;
   --grid-dot: rgba(74, 143, 212, 0.095);
+}
+
+[data-style='fake'][data-mode='light'] {
+  --bg-canvas: #faf9f7;
+  --bg-chrome: #f2f0ec;
+  --bg-subtle: #eae7e1;
+  --bg-hover: #e0dcd4;
+  --line: #d6d0c7;
+  --line-soft: #e9e5de;
+  --line-ctrl: #c6c0b6;
+  --line-strong: #cc1212;
+
+  --text-primary: #121214;
+  --text-secondary: #5a575e;
+  --text-muted: #8c8890;
+
+  --accent-brand: #cc1212;
+  --accent-brand-tint: #fbe9e9;
+  --cta-bg: #cc1212;
+  --cta-border: #cc1212;
+  --cta-ink: #ffffff;
+
+  --accent-gold: #b88400;
+  --accent-gold-tint: #fbf3d9;
+  --gold-ink: #121214;
+  --accent-bb: #8f4062;
+  --accent-bb-tint: #f2e6eb;
+  --accent-live: #1f874c;
+  --accent-live-tint: #e6f4ec;
+
+  --card-b: #cc1212;
+  --card-b-tint: #fbe9e9;
+  --card-a: #1d5bb8;
+  --card-a-tint: #eef4fc;
+  --card-q: #1f874c;
+  --card-q-tint: #e6f4ec;
+
+  --slot-wire: #c6c0b6;
+  --slot-assist: #d49e08;
+  --nameplate-bg: #f2f0ec;
+
+  --radius-panel: 0px;
+  --radius-btn: 0px;
+  --radius-pill: 0px;
+  --radius-input: 0px;
+  --radius-slot: 0px;
+  --grid-dot: rgba(204, 18, 18, 0.07);
+}
+
+[data-style='fake'][data-mode='dark'] {
+  --bg-canvas: #0f0f11;
+  --bg-chrome: #161619;
+  --bg-subtle: #1e1e22;
+  --bg-hover: #28282e;
+  --line: #2e2c32;
+  --line-soft: #1e1d21;
+  --line-ctrl: #3a3840;
+  --line-strong: #dc1414;
+
+  --text-primary: #f4f2f0;
+  --text-secondary: #9f9ca4;
+  --text-muted: #68666e;
+
+  --accent-brand: #dc1414;
+  --accent-brand-tint: #2a1416;
+  --cta-bg: #dc1414;
+  --cta-border: #dc1414;
+  --cta-ink: #ffffff;
+
+  --accent-gold: #e8bc1a;
+  --accent-gold-tint: #292313;
+  --gold-ink: #111113;
+  --accent-bb: #d88aa4;
+  --accent-bb-tint: #291b20;
+  --accent-live: #3fa66c;
+  --accent-live-tint: #14241c;
+
+  --card-b: #e63e34;
+  --card-b-tint: #2c1315;
+  --card-a: #5492e0;
+  --card-a-tint: #152132;
+  --card-q: #3fa66c;
+  --card-q-tint: #14241c;
+
+  --slot-wire: #3a3840;
+  --slot-assist: #e8bc1a;
+  --nameplate-bg: #161619;
+
+  --radius-panel: 0px;
+  --radius-btn: 0px;
+  --radius-pill: 0px;
+  --radius-input: 0px;
+  --radius-slot: 0px;
+  --grid-dot: rgba(220, 20, 20, 0.09);
 }
 
 /* BB v0.3.10 圆形扩散主题切换动效：400ms 由慢到快缓动 */
