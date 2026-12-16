@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
   Download,
   ArrowUpRight,
@@ -11,17 +11,78 @@ import {
   Terminal,
 } from 'kubai-icons-vue/line';
 import BBWindowPreview from './components/BBWindowPreview.vue';
+import DesignSpecPage from './components/DesignSpecPage.vue';
 import { useTheme } from './composables/useTheme';
 import { useReleases } from './composables/useReleases';
 import { BB_THEMES, type ThemeStyleId } from './data/themes';
 import { CAPABILITIES, CHANNELS, FAQS } from './data/siteContent';
 import { GITHUB_RELEASES_URL, INSTALL_PS1_CMD } from './data/releases';
 
+type PageRoute = 'home' | 'design';
+
+const props = defineProps<{
+  initialRoute?: PageRoute;
+}>();
+
 const { styleId, colorMode, setStyle, toggleMode } = useTheme();
 const { releases, latestVersion, latestInstallerUrl, latestInstallerName, latestInstallerSizeMB } =
   useReleases();
 
 const rootAsset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
+const basePath = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const homeHref = import.meta.env.BASE_URL;
+const designHref = `${import.meta.env.BASE_URL}design/`;
+
+function detectRouteFromLocation(): PageRoute {
+  if (typeof window === 'undefined') {
+    return props.initialRoute ?? 'home';
+  }
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const designPath = `${basePath}/design`;
+  if (path === designPath || path.endsWith('/design')) {
+    return 'design';
+  }
+  return 'home';
+}
+
+const currentPage = ref<PageRoute>(props.initialRoute ?? detectRouteFromLocation());
+
+function syncPageFromHistory() {
+  currentPage.value = detectRouteFromLocation();
+}
+
+onMounted(() => {
+  syncPageFromHistory();
+  window.addEventListener('popstate', syncPageFromHistory);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('popstate', syncPageFromHistory);
+});
+
+function navigateTo(page: PageRoute, ev?: MouseEvent, hash?: string) {
+  if (ev && (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0)) {
+    return;
+  }
+  ev?.preventDefault();
+  const targetUrl = page === 'design' ? designHref : `${homeHref}${hash ?? ''}`;
+  if (typeof window !== 'undefined') {
+    window.history.pushState({}, '', targetUrl);
+  }
+  currentPage.value = page;
+  if (typeof window !== 'undefined') {
+    if (hash && page === 'home') {
+      nextTick(() => {
+        const el = document.querySelector(hash);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }
+}
 
 const copied = ref(false);
 let copyTimer: ReturnType<typeof setTimeout> | undefined;
@@ -60,16 +121,20 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
     <!-- 简洁纯平顶栏 -->
     <header class="site-header">
       <div class="container header-inner">
-        <a href="#top" class="brand-link">
+        <a :href="homeHref" class="brand-link" @click="navigateTo('home', $event)">
           <img :src="rootAsset('logo.svg')" alt="BB" width="22" height="22" />
           <span class="brand-name">BB</span>
           <span class="brand-ver">{{ latestVersion }}</span>
         </a>
 
         <nav class="site-nav" aria-label="主导航">
-          <a href="#features">特性</a>
-          <a href="#releases">更新记录</a>
-          <a href="#faq">常见问题</a>
+          <a :href="`${homeHref}#features`" @click="navigateTo('home', $event, '#features')"
+            >特性</a
+          >
+          <a :href="`${homeHref}#releases`" @click="navigateTo('home', $event, '#releases')">
+            更新记录
+          </a>
+          <a :href="`${homeHref}#faq`" @click="navigateTo('home', $event, '#faq')">常见问题</a>
         </nav>
 
         <div class="header-actions">
@@ -102,7 +167,14 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
       </div>
     </header>
 
-    <main id="top">
+    <DesignSpecPage
+      v-if="currentPage === 'design'"
+      :home-href="homeHref"
+      :latest-version="latestVersion"
+      @navigate-home="navigateTo('home', $event)"
+    />
+
+    <main v-else id="top">
       <!-- 首屏：简洁介绍 + BB 主界面 Web 交互复刻 -->
       <section class="hero-section">
         <div class="container">
@@ -290,6 +362,13 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
           <span>BB © 2026 QiYuOr2</span>
         </div>
         <div class="footer-links">
+          <a
+            :href="designHref"
+            :class="{ 'is-active': currentPage === 'design' }"
+            @click="navigateTo('design', $event)"
+          >
+            设计规范
+          </a>
           <a href="https://github.com/QiYuOr2/BB-release" target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
