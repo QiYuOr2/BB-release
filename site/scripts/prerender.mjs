@@ -14,6 +14,14 @@ function normalizeSiteUrl(raw) {
   return val.endsWith('/') ? val : `${val}/`;
 }
 
+function normalizeBase(raw) {
+  if (!raw || raw === '/') return '/';
+  let base = raw.trim();
+  if (!base.startsWith('/')) base = `/${base}`;
+  if (!base.endsWith('/')) base = `${base}/`;
+  return base;
+}
+
 async function readLatestVersion() {
   try {
     const raw = await fs.readFile(releasesFile, 'utf-8');
@@ -48,28 +56,70 @@ function buildFaqJsonLd(faqs) {
   return `<script type="application/ld+json">\n${JSON.stringify(payload, null, 2)}\n    </script>`;
 }
 
+async function renderPageHtml({ template, render, FAQS, route, siteUrl, basePath, latestVersion }) {
+  const appHtml = await render(route);
+  let html = template.replace('<!--ssr-outlet-->', appHtml);
+  html = html.replace('<!--faq-jsonld-->', route === 'home' ? buildFaqJsonLd(FAQS) : '');
+  html = html
+    .replaceAll('https://bb.qiyuor2.me/', siteUrl)
+    .replaceAll('https://qiyuor2.github.io/BB-release/', siteUrl);
+
+  if (latestVersion) {
+    html = html.replace(/"softwareVersion":\s*"[^"]+"/, `"softwareVersion": "${latestVersion}"`);
+  }
+
+  if (route === 'design') {
+    html = html
+      .replace(
+        '<title>BB | FGO 脚本 / Windows 自动刷本工具</title>',
+        '<title>BB Design System | 视觉设计规范</title>',
+      )
+      .replace(
+        `<link rel="canonical" href="${siteUrl}" />`,
+        `<link rel="canonical" href="${siteUrl}design/" />`,
+      )
+      .replace('href="./logo.svg"', `href="${basePath}logo.svg"`);
+  }
+
+  return html;
+}
+
 async function main() {
   const siteUrl = normalizeSiteUrl(process.env.SITE_URL);
+  const basePath = normalizeBase(process.env.BASE_PATH);
   const templatePath = path.join(distDir, 'index.html');
   const ssrEntryPath = path.join(ssrDir, 'entry-server.js');
 
   const template = await fs.readFile(templatePath, 'utf-8');
   const { render, FAQS } = await import(pathToFileURL(ssrEntryPath).href);
-  const appHtml = await render();
-
-  let html = template.replace('<!--ssr-outlet-->', appHtml);
-  html = html.replace('<!--faq-jsonld-->', buildFaqJsonLd(FAQS));
-  html = html
-    .replaceAll('https://bb.qiyuor2.me/', siteUrl)
-    .replaceAll('https://qiyuor2.github.io/BB-release/', siteUrl);
-
   const latestVersion = await readLatestVersion();
-  if (latestVersion) {
-    html = html.replace(/"softwareVersion":\s*"[^"]+"/, `"softwareVersion": "${latestVersion}"`);
-  }
 
-  await fs.writeFile(templatePath, html, 'utf-8');
-  await fs.writeFile(path.join(distDir, '404.html'), html, 'utf-8');
+  const homeHtml = await renderPageHtml({
+    template,
+    render,
+    FAQS,
+    route: 'home',
+    siteUrl,
+    basePath,
+    latestVersion,
+  });
+
+  const designHtml = await renderPageHtml({
+    template,
+    render,
+    FAQS,
+    route: 'design',
+    siteUrl,
+    basePath,
+    latestVersion,
+  });
+
+  await fs.writeFile(templatePath, homeHtml, 'utf-8');
+  await fs.writeFile(path.join(distDir, '404.html'), homeHtml, 'utf-8');
+
+  const designDir = path.join(distDir, 'design');
+  await fs.mkdir(designDir, { recursive: true });
+  await fs.writeFile(path.join(designDir, 'index.html'), designHtml, 'utf-8');
 
   const today = new Date().toISOString().slice(0, 10);
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -79,6 +129,12 @@ async function main() {
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>${siteUrl}design/</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>
 `;
@@ -94,7 +150,7 @@ Sitemap: ${siteUrl}sitemap.xml
 
   await fs.rm(ssrDir, { recursive: true, force: true });
   console.log(
-    `[prerender] Rendered static SEO HTML + FAQPage JSON-LD + sitemap.xml + robots.txt for ${siteUrl}`,
+    `[prerender] Rendered static SEO HTML (/ & /design/) + FAQPage JSON-LD + sitemap.xml + robots.txt for ${siteUrl}`,
   );
 }
 
