@@ -16,6 +16,7 @@ function applyDom(style: ThemeStyleId, mode: ColorMode) {
       tactile: { light: '#f7f7f7', dark: '#181818' },
       samurai: { light: '#ece6da', dark: '#181715' },
       extra: { light: '#edf1f7', dark: '#131b29' },
+      fake: { light: '#f2f0ec', dark: '#161619' },
     };
     metaTheme.setAttribute('content', bgMap[style][mode]);
   }
@@ -30,7 +31,12 @@ export function useTheme() {
     const root = document.documentElement;
     const initialStyle = root.dataset.style as ThemeStyleId | undefined;
     const initialMode = root.dataset.mode as ColorMode | undefined;
-    if (initialStyle === 'tactile' || initialStyle === 'samurai' || initialStyle === 'extra') {
+    if (
+      initialStyle === 'tactile' ||
+      initialStyle === 'samurai' ||
+      initialStyle === 'extra' ||
+      initialStyle === 'fake'
+    ) {
       styleId.value = initialStyle;
     }
     if (initialMode === 'light' || initialMode === 'dark') {

@@ -77,7 +77,7 @@ export const SHOWCASE_SCREENS: ShowcaseScreen[] = [
     id: 'settings',
     tabLabel: '设置',
     title: '外观、防封与自动更新',
-    caption: '三套主题切换、窗口内动画指针、卡死超时与增量更新。',
+    caption: '四套主题切换、窗口内动画指针、卡死超时与增量更新。',
     image: 'screenshots/settings.png',
   },
 ];

@@ -1035,6 +1035,7 @@ const backline = computed(() => effectiveSlots.value.slice(3, 6));
 const spellWatermark = computed(() => {
   if (styleId.value === 'samurai') return asset('spell/fsr.png');
   if (styleId.value === 'extra') return asset('spell/extra.png');
+  if (styleId.value === 'fake') return asset('spell/fsf.png');
   return asset('spell/fgo.png');
 });
 
@@ -1641,6 +1642,7 @@ function checkUpdateDemo() {
               :class="{
                 'is-samurai': styleId === 'samurai',
                 'is-extra': styleId === 'extra',
+                'is-fake': styleId === 'fake',
                 'is-running': isRunning,
               }"
             >
