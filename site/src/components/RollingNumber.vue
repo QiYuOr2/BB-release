@@ -21,10 +21,7 @@ const tokens = computed(() => {
   <span class="bb-roll-wrap">
     <template v-for="tk in tokens" :key="tk.key">
       <span v-if="tk.isDigit" class="bb-roll-col" aria-hidden="true">
-        <span
-          class="bb-roll-strip"
-          :style="{ transform: `translateY(${-tk.digit * 10}%)` }"
-        >
+        <span class="bb-roll-strip" :style="{ transform: `translateY(${-tk.digit * 10}%)` }">
           <span v-for="n in 10" :key="n - 1" class="bb-roll-digit">{{ n - 1 }}</span>
         </span>
       </span>

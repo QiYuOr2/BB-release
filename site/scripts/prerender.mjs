@@ -93,7 +93,9 @@ Sitemap: ${siteUrl}sitemap.xml
   await fs.writeFile(path.join(distDir, '.nojekyll'), '', 'utf-8');
 
   await fs.rm(ssrDir, { recursive: true, force: true });
-  console.log(`[prerender] Rendered static SEO HTML + FAQPage JSON-LD + sitemap.xml + robots.txt for ${siteUrl}`);
+  console.log(
+    `[prerender] Rendered static SEO HTML + FAQPage JSON-LD + sitemap.xml + robots.txt for ${siteUrl}`,
+  );
 }
 
 main().catch((err) => {
