@@ -122,8 +122,8 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
     <header class="site-header">
       <div class="container header-inner">
         <a :href="homeHref" class="brand-link" @click="navigateTo('home', $event)">
-          <img :src="rootAsset('logo.svg')" alt="BB" width="22" height="22" />
-          <span class="brand-name">BB</span>
+          <img :src="rootAsset('logo.svg')" alt="FBB" width="22" height="22" />
+          <span class="brand-name">FBB</span>
           <span class="brand-ver">{{ latestVersion }}</span>
         </a>
 
@@ -358,8 +358,8 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="footer-left">
-          <img :src="rootAsset('logo.svg')" alt="BB" width="16" height="16" />
-          <span>BB © 2026 QiYuOr2</span>
+          <img :src="rootAsset('logo.svg')" alt="FBB" width="16" height="16" />
+          <span>FBB © 2026 QiYuOr2</span>
         </div>
         <div class="footer-links">
           <a

@@ -284,7 +284,7 @@ export const CHANNELS: ChannelRow[] = [
 export const FAQS: FaqItem[] = [
   {
     index: '01',
-    question: 'BB 这款 FGO 脚本支持哪些服务器和模拟器？',
+    question: 'FBB 这款 FGO 脚本支持哪些服务器和模拟器？',
     answer:
       '支持在 Windows 电脑上通过雷电模拟器、MuMu 模拟器、ADB 或普通窗口运行，覆盖 FGO 国服（BGO）和日服。日常周回、自动吃苹果、清未首通自由本、合成青铜果实和剧情池每日免费抽都能用。',
   },
@@ -304,7 +304,7 @@ export const FAQS: FaqItem[] = [
     index: '04',
     question: '客户端怎么更新？',
     answer:
-      '在「设置 → 关于 BB」点「检查更新」就能原地升级，相邻版本会走大约 400-650 KB 的增量包，不用每次重新下完整安装包。',
+      '在「设置 → 关于 FBB」点「检查更新」就能原地升级，相邻版本会走大约 400-650 KB 的增量包，不用每次重新下完整安装包。',
   },
   {
     index: '05',
