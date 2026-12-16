@@ -356,11 +356,42 @@ code {
 }
 
 .bb-win-shell[data-win-style='fake'] .bb-slot-card {
-  border-left: 2px solid var(--accent-brand);
+  position: relative;
 }
 
-.bb-win-shell[data-win-style='fake'] .bb-slot-card.is-support {
-  border-left: 2px solid var(--slot-assist);
+.bb-win-shell[data-win-style='fake'] .bb-slot-card::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  height: 6px;
+  background: var(--accent-brand);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+.bb-win-shell[data-win-style='fake'] .bb-slot-card.is-support::after {
+  background: var(--slot-assist);
+}
+
+.bb-win-shell[data-win-style='fake'] .bb-slot-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bb-win-shell[data-win-style='fake'] .bb-slot-name::before {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 10px;
+  background: var(--accent-brand);
+  flex-shrink: 0;
+}
+
+.bb-win-shell[data-win-style='fake'] .bb-slot-card.is-support .bb-slot-name::before {
+  background: var(--slot-assist);
 }
 
 /* 44px 顶栏 */
@@ -2591,8 +2622,8 @@ code {
 
 .bb-style-cards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--line-soft);
 }
