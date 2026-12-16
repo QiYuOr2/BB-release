@@ -6,6 +6,22 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.resolve(__dirname, '../src/data/releases.json');
 const REPO_SLUG = process.env.BB_RELEASE_REPO || 'QiYuOr2/FBB-release';
 
+function compareSemverDesc(a, b) {
+  const parse = (tag) =>
+    String(tag || '')
+      .replace(/^v/i, '')
+      .split('-')[0]
+      .split('.')
+      .map((n) => Number.parseInt(n, 10) || 0);
+  const pa = parse(a);
+  const pb = parse(b);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const diff = (pb[i] || 0) - (pa[i] || 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
 function inferSeries(tag) {
   if (tag.startsWith('v0.1')) return 'v0.1';
   if (tag.startsWith('v0.2')) return 'v0.2';
@@ -166,6 +182,8 @@ async function main() {
           highlights,
         };
       });
+
+    mapped.sort((a, b) => compareSemverDesc(a.tag, b.tag));
 
     if (mapped.length > 0) {
       await writeFile(OUT_FILE, `${JSON.stringify(mapped, null, 2)}\n`, 'utf8');

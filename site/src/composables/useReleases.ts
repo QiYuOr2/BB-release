@@ -22,11 +22,27 @@ interface GitHubRelease {
   assets?: GitHubAsset[];
 }
 
-const CACHE_KEY = 'bb-releases-cache-v2';
+const CACHE_KEY = 'bb-releases-cache-v3';
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
 const releases = ref<ReleaseEntry[]>(FALLBACK_RELEASES);
 let fetchedOnce = false;
+
+function compareSemverDesc(a: string, b: string): number {
+  const parse = (tag: string) =>
+    tag
+      .replace(/^v/i, '')
+      .split('-')[0]
+      .split('.')
+      .map((n) => Number.parseInt(n, 10) || 0);
+  const pa = parse(a);
+  const pb = parse(b);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const diff = (pb[i] || 0) - (pa[i] || 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
 
 function inferSeries(tag: string): Exclude<ReleaseSeries, 'all'> {
   if (tag.startsWith('v0.1')) return 'v0.1';
@@ -121,7 +137,7 @@ function parseReleaseNotes(body?: string): { headline: string; highlights: strin
 function mapGitHubRelease(raw: GitHubRelease): ReleaseEntry {
   const existing = FALLBACK_RELEASES.find((r) => r.tag === raw.tag_name);
   const assets = raw.assets ?? [];
-  const installer = assets.find((a) => /^bb-setup-.*\.exe$/i.test(a.name));
+  const installer = assets.find((a) => /^f?bb-setup-.*\.exe$/i.test(a.name));
   const hasDelta = assets.some((a) => a.name.endsWith('.delta'));
   const parsed = parseReleaseNotes(raw.body);
   const highlights =
@@ -184,7 +200,8 @@ async function fetchLatestReleases() {
     const rawList = (await res.json()) as GitHubRelease[];
     const mapped = rawList
       .filter((r) => !r.draft && !r.prerelease && r.tag_name)
-      .map(mapGitHubRelease);
+      .map(mapGitHubRelease)
+      .sort((a, b) => compareSemverDesc(a.tag, b.tag));
     if (mapped.length > 0) {
       releases.value = mapped;
       try {
@@ -208,6 +225,10 @@ export function useReleases() {
   const latestInstallerUrl = computed(() => latest.value.installerUrl);
   const latestInstallerName = computed(() => latest.value.installerName);
   const latestInstallerSizeMB = computed(() => latest.value.installerSizeMB);
+  const latestInstallPs1Url = computed(
+    () => `https://github.com/${REPO_SLUG}/releases/download/${latestVersion.value}/install.ps1`,
+  );
+  const latestInstallPs1Cmd = computed(() => `irm ${latestInstallPs1Url.value} | iex`);
 
   return {
     releases,
@@ -216,5 +237,7 @@ export function useReleases() {
     latestInstallerUrl,
     latestInstallerName,
     latestInstallerSizeMB,
+    latestInstallPs1Url,
+    latestInstallPs1Cmd,
   };
 }

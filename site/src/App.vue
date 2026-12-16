@@ -16,7 +16,7 @@ import { useTheme } from './composables/useTheme';
 import { useReleases } from './composables/useReleases';
 import { BB_THEMES, type ThemeStyleId } from './data/themes';
 import { CAPABILITIES, CHANNELS, FAQS } from './data/siteContent';
-import { GITHUB_RELEASES_URL, INSTALL_PS1_CMD } from './data/releases';
+import { GITHUB_RELEASES_URL } from './data/releases';
 
 type PageRoute = 'home' | 'design';
 
@@ -25,8 +25,15 @@ const props = defineProps<{
 }>();
 
 const { styleId, colorMode, setStyle, toggleMode } = useTheme();
-const { releases, latestVersion, latestInstallerUrl, latestInstallerName, latestInstallerSizeMB } =
-  useReleases();
+const {
+  releases,
+  latestVersion,
+  latestInstallerUrl,
+  latestInstallerName,
+  latestInstallerSizeMB,
+  latestInstallPs1Url,
+  latestInstallPs1Cmd,
+} = useReleases();
 
 const rootAsset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
 const basePath = import.meta.env.BASE_URL.replace(/\/+$/, '');
@@ -89,7 +96,7 @@ let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
 async function copyInstallCmd() {
   try {
-    await navigator.clipboard.writeText(INSTALL_PS1_CMD);
+    await navigator.clipboard.writeText(latestInstallPs1Cmd.value);
     copied.value = true;
     clearTimeout(copyTimer);
     copyTimer = setTimeout(() => {
@@ -209,7 +216,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
 
             <div class="install-bar">
               <Terminal :size="14" class="install-ico" />
-              <code class="install-code">{{ INSTALL_PS1_CMD }}</code>
+              <code class="install-code">{{ latestInstallPs1Cmd }}</code>
               <button type="button" class="install-copy" @click="copyInstallCmd">
                 <Check v-if="copied" :size="13" />
                 <Copy v-else :size="13" />
@@ -383,7 +390,7 @@ function onSwitchStyle(id: ThemeStyleId, ev: MouseEvent) {
           </a>
           <a :href="GITHUB_RELEASES_URL" target="_blank" rel="noopener noreferrer">Releases</a>
           <a
-            href="https://github.com/QiYuOr2/FBB-release/releases/latest/download/install.ps1"
+            :href="latestInstallPs1Url"
             target="_blank"
             rel="noopener noreferrer"
           >
