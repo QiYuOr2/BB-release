@@ -14,7 +14,7 @@ export interface ReleaseEntry {
   highlights: string[];
 }
 
-export const REPO_SLUG = 'QiYuOr2/BB-release';
+export const REPO_SLUG = 'QiYuOr2/FBB-release';
 export const GITHUB_RELEASES_URL = `https://github.com/${REPO_SLUG}/releases`;
 export const LATEST_RELEASE_URL = `https://github.com/${REPO_SLUG}/releases/latest`;
 export const INSTALL_PS1_CMD = `irm https://github.com/${REPO_SLUG}/releases/latest/download/install.ps1 | iex`;
