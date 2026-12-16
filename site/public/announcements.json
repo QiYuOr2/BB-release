@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "example-notice-2026",
+      "enabled": false,
+      "priority": 100,
+      "level": "info",
+      "text": "示例公告：支持按版本、时间窗、设备模式、包名与主题条件匹配",
+      "url": "https://bb.qiyuor2.me/",
+      "dismissible": true,
+      "match": {
+        "minVersion": "1.0.1",
+        "maxVersion": "",
+        "versions": [],
+        "startAt": "",
+        "endAt": "",
+        "deviceModes": [],
+        "gamePackages": [],
+        "themes": [],
+        "os": [
+          "windows"
+        ],
+        "arch": [
+          "amd64"
+        ]
+      }
+    }
+  ]
+}
