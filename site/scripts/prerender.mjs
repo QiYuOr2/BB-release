@@ -71,8 +71,8 @@ async function renderPageHtml({ template, render, FAQS, route, siteUrl, basePath
   if (route === 'design') {
     html = html
       .replace(
-        '<title>BB | FGO 脚本 / Windows 自动刷本工具</title>',
-        '<title>BB Design System | 视觉设计规范</title>',
+        '<title>FBB | FGO 脚本 / Windows 自动刷本工具</title>',
+        '<title>FBB Design System | 视觉设计规范</title>',
       )
       .replace(
         `<link rel="canonical" href="${siteUrl}" />`,

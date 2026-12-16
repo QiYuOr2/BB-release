@@ -1602,8 +1602,8 @@ function checkUpdateDemo() {
       <!-- 44px 自绘主窗口顶栏（对齐 ui/widgets/chrome.go） -->
       <div class="bb-win-topbar">
         <div class="bb-win-brand">
-          <img :src="rootAsset('logo.svg')" alt="BB" class="bb-win-logo" width="20" height="20" />
-          <span class="bb-win-title">BB</span>
+          <img :src="rootAsset('logo.svg')" alt="FBB" class="bb-win-logo" width="20" height="20" />
+          <span class="bb-win-title">FBB</span>
           <button type="button" class="bb-win-status" @click="activeTab = 'device'">
             <span class="bb-win-dot" :class="{ off: !deviceConnected, running: isRunning }" />
             <span>{{
@@ -1613,7 +1613,7 @@ function checkUpdateDemo() {
         </div>
 
         <!-- TopNavTabsReactive 持久化四段导航 + 2px 滑动指示条（1:1 对齐 chrome.go） -->
-        <nav class="bb-win-nav" aria-label="BB 窗口预览标签">
+        <nav class="bb-win-nav" aria-label="FBB 窗口预览标签">
           <button
             v-for="(tab, idx) in TOP_TABS"
             :key="tab.id"
@@ -3405,7 +3405,7 @@ function checkUpdateDemo() {
 
             <div class="bb-field-row">
               <span class="bb-field-label with-ico">
-                <span>使用 BB 主题鼠标指针</span>
+                <span>使用 FBB 主题鼠标指针</span>
                 <Info :size="13" class="bb-info-ico" />
               </span>
               <label class="bb-led-label">
@@ -3633,7 +3633,7 @@ function checkUpdateDemo() {
 
             <div class="bb-about-sec">
               <div class="bb-sec-heading">
-                <span>关于 BB</span>
+                <span>关于 FBB</span>
                 <a
                   :href="GITHUB_RELEASES_URL"
                   target="_blank"

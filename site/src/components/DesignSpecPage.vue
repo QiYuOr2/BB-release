@@ -77,7 +77,7 @@ function onSwitchTheme(id: ThemeStyleId, ev: MouseEvent) {
             <span>返回官网</span>
           </a>
           <span class="spec-crumb-sep">/</span>
-          <span class="spec-crumb-title">BB Design System</span>
+          <span class="spec-crumb-title">FBB Design System</span>
           <span class="spec-badge-mono">{{ props.latestVersion }}</span>
         </div>
 
@@ -111,7 +111,7 @@ function onSwitchTheme(id: ThemeStyleId, ev: MouseEvent) {
               <span>·</span>
               <span>4 THEMES × 2 MODES</span>
             </div>
-            <h1 class="spec-cover-title">BB 桌面端视觉设计规范</h1>
+            <h1 class="spec-cover-title">FBB 桌面端视觉设计规范</h1>
             <p class="spec-cover-desc">
               直接提取自 <code>QiYuOr2/BB</code> 的 <code>ui/theme</code> 与
               <code>ui/widgets</code>
@@ -589,7 +589,7 @@ function onSwitchTheme(id: ThemeStyleId, ev: MouseEvent) {
                 <span class="spec-pill-badge is-live">已连接 · 12ms</span>
                 <span class="spec-pill-badge is-brand">自动编队</span>
                 <span class="spec-pill-badge is-gold">助战位</span>
-                <span class="spec-pill-badge is-bb">BB 抓包</span>
+                <span class="spec-pill-badge is-bb">FBB 抓包</span>
               </div>
               <div class="spec-cmd-row">
                 <div class="spec-cmd-card is-b">
