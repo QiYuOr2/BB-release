@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -201,4 +201,16 @@ async function main() {
   }
 }
 
+async function syncAnnouncements() {
+  const src = path.resolve(__dirname, '../../announcements.json');
+  const dst = path.resolve(__dirname, '../public/announcements.json');
+  try {
+    await copyFile(src, dst);
+    console.log('[sync-releases] Copied announcements.json to site/public/announcements.json');
+  } catch (err) {
+    console.warn(`[sync-releases] Skipped announcements.json copy (${err.message})`);
+  }
+}
+
+await syncAnnouncements();
 main();
