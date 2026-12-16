@@ -1,5 +1,67 @@
 [
   {
+    "tag": "v0.8.0",
+    "date": "2026-12-16",
+    "series": "v0.3",
+    "headline": "新增纯 Go 账号抓包导入与 Box 数据联动功能",
+    "installerName": "bb-setup-0.8.0-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.8.0/bb-setup-0.8.0-amd64.exe",
+    "installerSizeMB": "14.5 MB",
+    "hasDelta": true,
+    "highlights": [
+      "模拟器一键安装证书与只读抓包：在「设置 → 数据源 → 账号抓包导入」支持自动检测模拟器 ADB，以纯 Go 计算 Android subject_hash_old 并通过内存 tmpfs（兼容 Android 7–13 及 Android 14+ Conscrypt APEX 命名空间）一键加载本地自签根证书，无需修改系统盘或重启模拟器；抓包期间通过 adb reverse 自动挂载并还原本地只读代理，仅对 FGO 游戏服域名做选择性旁路解析（其余域名透明透传），绝不修改通信或保存任何登录凭据。",
+      "离线文件导入与 Chaldea 导出：同步支持导入外部抓包保存的 ac.php / JSON 响应体，解析已拥有从者（含灵基阶段与宝具/技能练度）、概念礼装（含第二保管室与满破统计）、御主礼装、游戏内现有编队（userDeck）与体力果实库存至本地脱敏 box.json，并支持一键导出解码 JSON 供 Chaldea 导入。",
+      "Chaldea 编队库「仅可抄作业」筛选与智能借位：导入 Box 后支持在 Chaldea 编队库一键过滤可抄作业（附抓包时间与非实时更新提示），综合校验从者拥有数量与会放宝具从者的宝具等级（不放宝具的纯拐不误拦），直观标出缺卡、宝具不足与礼装/满破差异；若仅缺单一从者或仅缺一名高宝打手且原助战位已持有，应用编队时自动改设该位为助战位。同时将筛选栏重构为「互斥排序分段器 + 竖分割线 + 独立多选复选框」，区分单选与多选交互语义。",
+      "游戏内编队一键导入与灵基阶段优先识图：同步到游戏内队伍后，出战编队右上角新增「游戏编队」入口，支持一键导入现有队伍与御主礼装；自动编队与进本前验队优先按抓包记录的灵基阶段匹配从者立绘（未命中时自动回退其余阶段与灵衣兜底），从者/礼装抽屉同步支持「仅已拥有」快速筛选。"
+    ]
+  },
+  {
+    "tag": "v0.7.3",
+    "date": "2026-12-15",
+    "series": "v0.3",
+    "headline": "优化顶栏运行态 UI/UX，彻底消除停止按钮嵌套徽章与状态切换抖动",
+    "installerName": "bb-setup-0.7.3-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.7.3/bb-setup-0.7.3-amd64.exe",
+    "installerSizeMB": "14.2 MB",
+    "hasDelta": true,
+    "highlights": [
+      "右侧运行按钮收口为纯粹的红色「停止」单按钮，运行进度迁移至顶栏左上角状态槽，通过圆环进度条 + 简洁阶段文案（任务流步骤与场次以 · 分隔，悬停 Tooltip 完整保留设备连接状态与后台素材信息，点击快捷跳转至任务编排或运行日志）呈现，适配全部三套主题浅/深色板。",
+      "顶栏左右两侧改为等权 flex 槽位，确保状态文案或按钮宽度变化时中央 5 个导航标签始终绝对居中且零横向位移；将 status / runStage 订阅下沉至左右局部动态区，避免运行阶段刷新触发整条顶栏重建。",
+      "规范顶栏左侧状态槽优先级：除任务流启动前同步预拉选关素材外，运行中锁定展示任务进度，不再被后台异步素材预热/完成提示闪烁抢占；任务停止后若有素材异常则自动显露重试入口，否则平滑恢复设备连接态。"
+    ]
+  },
+  {
+    "tag": "v0.7.2",
+    "date": "2026-12-15",
+    "series": "v0.3",
+    "headline": "修复使用非好友助战结算弹出「是否向提供支援的玩家发送好友申请?」界面时误判为助战列表并卡住的问题：将 friend_apply.",
+    "installerName": "bb-setup-0.7.2-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.7.2/bb-setup-0.7.2-amd64.exe",
+    "installerSizeMB": "14.2 MB",
+    "hasDelta": true,
+    "highlights": [
+      "修复使用非好友助战结算弹出「是否向提供支援的玩家发送好友申请?」界面时误判为助战列表并卡住的问题：将 friend_apply.png（「结束」）识别提前至 assist_exists.png 之前，校准「结束」与「申请好友」点击区域，并在开启自动加好友时点击「申请好友」后继续点击「结束」顺利衔接「是否连续进行同一关卡？」弹窗。",
+      "修复从选关进入冠位助战页淡入过渡期吞掉首次排序点击导致未启用「见常规助战提前刷新」的问题：收紧右上角排序按钮点击区并增加最多 3 次自动补点重试，同时微调 1080p 排序弹窗与常规助战行识图容差。",
+      "统一设备连接页底栏样式，右侧接入版本号与快捷更新提示（对齐自动战斗页底栏交互）。"
+    ]
+  },
+  {
+    "tag": "v0.7.1",
+    "date": "2026-12-15",
+    "series": "v0.3",
+    "headline": "修复助战列表更新触发冷却提示弹窗（「无法连续进行操作」）时未自动关闭并卡住的问题：在刷新轮询与阶段等待中自动识别并点击关闭居中提",
+    "installerName": "bb-setup-0.7.1-amd64.exe",
+    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.7.1/bb-setup-0.7.1-amd64.exe",
+    "installerSizeMB": "14.2 MB",
+    "hasDelta": true,
+    "highlights": [
+      "修复助战列表更新触发冷却提示弹窗（「无法连续进行操作」）时未自动关闭并卡住的问题：在刷新轮询与阶段等待中自动识别并点击关闭居中提示弹窗，等待冷却间隔后自动重试；同时调整 DetectFrame 优先级，确保维护/强更/挑战道具不足弹窗优先于通用关闭弹窗判定。",
+      "修复长助战列表每次固定下滑 6 次、未滑到底部即提前刷新的问题：将默认下滑安全上限提高至 30 次，交由右侧滚动条触底检测与画面无变化判定动态停滑。",
+      "优化冠位助战筛选与扫描效率：冠位助战行级匹配新增三礼装槽位校验（优先匹配 3 槽顶部「概念礼装」标识并回退校验 3 槽布局几何特征），即使未指定具体礼装也不会误选常规 1 槽助战。",
+      "冠位助战首次进入助战页时自动检查「设定选择顺序」弹窗，确保排序为「等级顺序 + 不优先显示 + 降序」使全部冠位助战置顶；排序就绪后一旦当前页扫描到常规助战即刻提前刷新列表，避免无效翻页。"
+    ]
+  },
+  {
     "tag": "v0.7.0",
     "date": "2026-12-14",
     "series": "v0.3",
@@ -384,62 +446,6 @@
     "highlights": [
       "优化识图热路径与匹配健壮性：在 vision.Template 上按分辨率比例缓存缩放后的灰度模板，避免每帧重复重采样；修复 FindAll 空屏校验、模板阈值回退与负坐标 ROI 偏移；DetectFormationScreen 改为轻量局部模板检测，避免每次判定触发全量 DetectFrame；补选指令卡路径改用 detectBattleFrameFast。",
       "强化战斗与状态机防卡死闭环：DetectFrame 前置检测 Reconnect/NotAvailable 阻断弹窗，避免半透明遮罩下底层按钮误掩盖；修复清自由本地图红点排序的严格弱序一致性，并在展开关卡列表等待期间支持断线重连处理；新增 ErrStageTimeout 接入 Dealer.Deal，使超时触发 OnStuck 留证与自动重启闭环生效。"
-    ]
-  },
-  {
-    "tag": "v0.3.15",
-    "date": "2026-12-09",
-    "series": "v0.3",
-    "headline": "修复本地存储、网络缓存与基础控件的并发竞态与内存泄漏：为 storage.Store 补齐互斥锁、CreateTemp 原子写盘",
-    "installerName": "bb-setup-0.3.15-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.15/bb-setup-0.3.15-amd64.exe",
-    "installerSizeMB": "11.9 MB",
-    "hasDelta": true,
-    "highlights": [
-      "修复本地存储、网络缓存与基础控件的并发竞态与内存泄漏：为 storage.Store 补齐互斥锁、CreateTemp 原子写盘、日志轮转（4 MiB 上限）与损坏行容错；修复 chaldea.Client 缓存写入竞态与 Atlas 24h TTL 未生效问题，并为 Chaldea 异步拉取补齐取消控制与退出守卫。",
-      "优化 catalog 远程图片缓存：引入 256 上限 LRU、60s 失败退避重试、并发下载信号量（6 路）、同 URL 回调合并与原子写盘；vision.Template 改用 sync.Once 并发安全加载并移除未使用的 rgba 内存占用；限制 LEDToggle 动画状态表上限以防内存增长。"
-    ]
-  },
-  {
-    "tag": "v0.3.14",
-    "date": "2026-12-09",
-    "series": "v0.3",
-    "headline": "修复应用层并发竞态与资源退出清理：将退出标记改为原子操作并统一 shutdown() 幂等清理（任务、设备会话、托盘、主题监听与",
-    "installerName": "bb-setup-0.3.14-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.14/bb-setup-0.3.14-amd64.exe",
-    "installerSizeMB": "11.9 MB",
-    "hasDelta": true,
-    "highlights": [
-      "修复应用层并发竞态与资源退出清理：将退出标记改为原子操作并统一 shutdown() 幂等清理（任务、设备会话、托盘、主题监听与过渡位图）；系统对话框提前快照窗口/文件名并通过 dispatchMain 回主线程；设备探测增加代次与取消控制，防止慢返回覆盖新连接或泄漏句柄；ToggleRun 增加任务在途检查避免快速停启重入。",
-      "修复原生方案导入遗漏非助战礼装（PartyCEs/PartyCEMLB）的问题，以及 BBchannel Page.ToPlan() 漏映射「仅好友」与「满破要求」的问题；将礼装槽位索引从包级全局变量迁入 AppState 并隔离不同实例状态；为敌方目标标签补齐越界保护；修复 Chaldea 粘贴分享串因 ID=0 无法展开「操作轴」的问题；优化 Windows 自定义光标缓存的原子写入与关闭顺序。"
-    ]
-  },
-  {
-    "tag": "v0.3.13",
-    "date": "2026-12-09",
-    "series": "v0.3",
-    "headline": "修复设备层并发安全与多分辨率坐标偏移问题：为雷电后端补齐互斥锁、分辨率与虚表空指针校验、命令超时及含逗号实例名解析",
-    "installerName": "bb-setup-0.3.13-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.13/bb-setup-0.3.13-amd64.exe",
-    "installerSizeMB": "11.9 MB",
-    "hasDelta": true,
-    "highlights": [
-      "修复设备层并发安全与多分辨率坐标偏移问题：为雷电后端补齐互斥锁、分辨率与虚表空指针校验、命令超时及含逗号实例名解析；修复 ADB 后端未传初始分辨率时首次截图无法更新缩放比例导致非 1080p 点击偏移的问题；为 Win32 后端补齐 GDI 句柄恢复与返回值校验、并发锁、SendMessageTimeoutW 防假死及滑动比例插值；为 MuMu 后端补齐超时控制、半初始化句柄回收、mumuPID 误重连防护与滑动返回值检查。",
-      "为 Windows 侧所有外部 CLI 调用统一开启 HideWindow 消除黑框闪现，并为 device.Session 新增去重 Close() 方法。"
-    ]
-  },
-  {
-    "tag": "v0.3.12",
-    "date": "2026-12-09",
-    "series": "v0.3",
-    "headline": "修复自动化状态机多项稳定性问题：取消任务时改用可释放 time.Timer 等待，消除 goroutine 泄漏",
-    "installerName": "bb-setup-0.3.12-amd64.exe",
-    "installerUrl": "https://github.com/QiYuOr2/BB-release/releases/download/v0.3.12/bb-setup-0.3.12-amd64.exe",
-    "installerSizeMB": "11.9 MB",
-    "hasDelta": true,
-    "highlights": [
-      "修复自动化状态机多项稳定性问题：取消任务时改用可释放 time.Timer 等待，消除 goroutine 泄漏；修复 ClearAP=false 时仍可能触发吃苹果、刷够目标次数后因体力不足卡死超时以及无匹配助战时无限刷新死循环的问题；为攻击选卡阶段与苹果弹窗关闭补齐超时错误返回。",
-      "修复战斗引擎指令卡克制映射错位（改为直接记录在 Card.Weak 并兼容旧映射）与 Runner.Run 提前结算未终止循环、换人技能漏校验问题；为助战头像模板缓存记录原始基准尺寸，避免二次命中时缩放基准突变，并为失败的远程模板下载增加短时负缓存以降低热循环开销。"
     ]
   }
 ]

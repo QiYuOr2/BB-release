@@ -39,6 +39,13 @@ import {
   type WorkflowStepKind,
   type QuestMode,
 } from '../data/workflowDemo';
+import {
+  CHALDEA_DEMO_TEAMS,
+  createDefaultAccountBox,
+  type AccountBoxDemo,
+  type ChaldeaDemoTeam,
+  type GameDeckDemo,
+} from '../data/accountCaptureDemo';
 
 const props = defineProps<{
   latestVersion: string;
@@ -85,6 +92,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   stageRo?.disconnect();
   shellRo?.disconnect();
+  clearTimeout(captureTimer);
 });
 
 const stageStyle = computed(() => {
@@ -644,7 +652,216 @@ const showPresetMenu = ref(false);
 const slots = ref<ServantSlot[]>(PRESET_TEAMS[0].slots.map((s) => ({ ...s })));
 const orderChanged = ref(false);
 const showChaldeaModal = ref(false);
+const showGameDeckModal = ref(false);
 const chaldeaSearch = ref('');
+const chaldeaSort = ref<'upvotes' | 'net'>('upvotes');
+const chaldeaHideCrit = ref(false);
+const chaldeaNoSwap = ref(false);
+const chaldeaCopyableOnly = ref(false);
+
+// ============================================================================
+// 账号抓包导入 & Box 联动状态（1:1 对齐 v0.8.0 capture.go / game_deck.go / chaldea_picker.go）
+// ============================================================================
+const accountBox = ref<AccountBoxDemo>(createDefaultAccountBox());
+const showCaptureModal = ref(false);
+const capturePhase = ref<'idle' | 'working' | 'listening' | 'ok' | 'error'>('idle');
+const captureCertState = ref<'installed' | 'missing'>('installed');
+const captureCanExport = ref(true);
+const captureMessage = ref('');
+let captureTimer: ReturnType<typeof setTimeout> | undefined;
+
+const accountCaptureSummary = computed(() => {
+  if (capturePhase.value === 'listening') {
+    return { text: '抓包监听中…', active: true };
+  }
+  if (!accountBox.value.imported) {
+    return { text: '未导入', active: false };
+  }
+  return {
+    text: `${accountBox.value.servantsCount} 从者 · ${accountBox.value.cesCount} 礼装`,
+    active: true,
+  };
+});
+
+const captureBannerMeta = computed(() => {
+  switch (capturePhase.value) {
+    case 'listening':
+      return { tone: 'brand', badge: '监听中' };
+    case 'working':
+      return { tone: 'brand', badge: '处理中' };
+    case 'ok':
+      return { tone: 'live', badge: '完成' };
+    case 'error':
+      return { tone: 'gold', badge: '失败' };
+    default:
+      return { tone: 'live', badge: '已停止' };
+  }
+});
+
+function openCaptureModal() {
+  showCaptureModal.value = true;
+}
+
+function detectCaptureDeviceDemo() {
+  if (!adbSerial.value.trim()) {
+    adbSerial.value = '127.0.0.1:5555';
+  }
+  capturePhase.value = 'ok';
+  captureMessage.value =
+    captureCertState.value === 'installed'
+      ? `已检测到在线模拟器 ADB（${adbSerial.value}），系统证书已就绪。`
+      : `已检测到在线模拟器 ADB（${adbSerial.value}），尚未安装系统证书。`;
+}
+
+function installCaptureCertDemo() {
+  clearTimeout(captureTimer);
+  capturePhase.value = 'working';
+  captureMessage.value = '正在准备本地根证书并加载至模拟器…';
+  captureTimer = setTimeout(() => {
+    captureCertState.value = 'installed';
+    capturePhase.value = 'ok';
+    captureMessage.value = '证书已就绪，请点击「开始抓包」。';
+    logsData.value.unshift({
+      time: '2026-12-16 11:29:42',
+      tag: '设备',
+      tone: 'live',
+      text: '已加载抓包系统证书，无需重启模拟器',
+    });
+  }, 450);
+}
+
+function startAccountCaptureDemo() {
+  clearTimeout(captureTimer);
+  capturePhase.value = 'listening';
+  captureMessage.value = '等待数据中，请重进 FGO 登录至主界面…';
+  logsData.value.unshift({
+    time: '2026-12-16 11:30:02',
+    tag: '配置',
+    tone: 'brand',
+    text: '已开启模拟器只读抓包监听（127.0.0.1:18443）',
+  });
+  captureTimer = setTimeout(() => {
+    accountBox.value = createDefaultAccountBox();
+    captureCanExport.value = true;
+    capturePhase.value = 'ok';
+    captureMessage.value =
+      '导入成功（模拟器抓包）：286 名从者 / 412 种礼装（满破 138）/ 24 套御主礼装';
+    logsData.value.unshift({
+      time: '2026-12-16 11:30:18',
+      tag: '配置',
+      tone: 'live',
+      text: '导入成功（模拟器抓包）：286 名从者 / 412 种礼装（满破 138）/ 24 套御主礼装',
+    });
+  }, 1400);
+}
+
+function stopAccountCaptureDemo() {
+  clearTimeout(captureTimer);
+  capturePhase.value = 'idle';
+  captureMessage.value = '已停止抓包并还原模拟器代理。';
+  logsData.value.unshift({
+    time: '2026-12-16 11:30:25',
+    tag: '配置',
+    tone: 'brand',
+    text: '已停止抓包并还原模拟器代理',
+  });
+}
+
+function importCaptureFileDemo() {
+  clearTimeout(captureTimer);
+  accountBox.value = createDefaultAccountBox();
+  captureCanExport.value = true;
+  capturePhase.value = 'ok';
+  captureMessage.value = '导入成功（文件导入）：286 名从者 / 412 种礼装（满破 138）/ 24 套御主礼装';
+  logsData.value.unshift({
+    time: '2026-12-16 11:31:05',
+    tag: '配置',
+    tone: 'live',
+    text: '导入成功（文件导入）：286 名从者 / 412 种礼装（满破 138）/ 24 套御主礼装',
+  });
+}
+
+function exportCaptureJsonDemo() {
+  capturePhase.value = 'ok';
+  captureMessage.value = '已导出解码 JSON：fgo_toplogin_20261216.json（可直接导入 Chaldea）';
+}
+
+function clearAccountBoxDemo() {
+  clearTimeout(captureTimer);
+  accountBox.value = {
+    ...accountBox.value,
+    imported: false,
+    decks: [],
+  };
+  captureCanExport.value = false;
+  chaldeaCopyableOnly.value = false;
+  if (capturePhase.value !== 'listening') {
+    capturePhase.value = 'idle';
+    captureMessage.value = '已清空本地导入的账号数据。';
+  }
+  logsData.value.unshift({
+    time: '2026-12-16 11:32:00',
+    tag: '配置',
+    tone: 'brand',
+    text: '已清空账号抓包导入数据',
+  });
+}
+
+function applyGameDeckDemo(deck: GameDeckDemo) {
+  const baseTemplate = PRESET_TEAMS[0].slots;
+  const nextSlots: ServantSlot[] = [];
+  let svtCount = 0;
+  let ceCount = 0;
+  for (let i = 0; i < 6; i++) {
+    const isAssist = deck.assistSlot === i;
+    const ds = deck.slots[i];
+    if (isAssist) {
+      const refSup = PRESET_TEAMS[0].slots[1];
+      nextSlots.push({
+        ...refSup,
+        id: `gd-${deck.deckNo}-${i}`,
+        slot: i + 1,
+        isSupport: true,
+      });
+      svtCount++;
+      continue;
+    }
+    if (ds) {
+      svtCount++;
+      if (ds.ceIcon) ceCount++;
+      nextSlots.push({
+        id: `gd-${deck.deckNo}-${i}`,
+        slot: i + 1,
+        name: ds.name,
+        shortName: ds.shortName,
+        art: ds.art,
+        avatar: ds.avatar,
+        ce: ds.ceIcon,
+        isSupport: false,
+        npColor: ds.npColor,
+        skills: baseTemplate[i]?.skills ?? baseTemplate[0].skills,
+      });
+    } else {
+      nextSlots.push({
+        ...baseTemplate[5],
+        id: `gd-empty-${deck.deckNo}-${i}`,
+        slot: i + 1,
+        isSupport: false,
+        ce: undefined,
+      });
+    }
+  }
+  slots.value = nextSlots;
+  schemeName.value = deck.name;
+  orderChanged.value = false;
+  showGameDeckModal.value = false;
+  logsData.value.unshift({
+    time: '2026-12-16 11:33:10',
+    tag: '编队',
+    tone: 'live',
+    text: `已导入游戏编队「${deck.name}」（${svtCount} 从者 · ${ceCount} 礼装）`,
+  });
+}
 
 const farmingMode = ref<'loop' | 'freequest'>('loop');
 const targetRuns = ref(30);
@@ -918,13 +1135,42 @@ function applyPresetTeam(presetId: string) {
   showPresetMenu.value = false;
 }
 
-const filteredPresets = computed(() => {
+const filteredChaldeaTeams = computed(() => {
   const q = chaldeaSearch.value.trim().toLowerCase();
-  if (!q) return PRESET_TEAMS;
-  return PRESET_TEAMS.filter(
-    (p) => p.name.toLowerCase().includes(q) || p.note.toLowerCase().includes(q),
+  const hasBox = accountBox.value.imported;
+  const list = CHALDEA_DEMO_TEAMS.filter((tm) => {
+    if (chaldeaHideCrit.value && tm.isCritTeam) return false;
+    if (chaldeaNoSwap.value && tm.hasSwap) return false;
+    if (chaldeaCopyableOnly.value && hasBox && !tm.boxEval.copyable) return false;
+    if (!q) return true;
+    return (
+      tm.name.toLowerCase().includes(q) ||
+      tm.author.toLowerCase().includes(q) ||
+      String(tm.teamId).includes(q)
+    );
+  });
+  return [...list].sort((a, b) =>
+    chaldeaSort.value === 'net' ? b.netVotes - a.netVotes : b.upvotes - a.upvotes,
   );
 });
+
+function applyChaldeaTeamDemo(tm: ChaldeaDemoTeam) {
+  applyPresetTeam(tm.presetId);
+  schemeName.value = tm.name;
+  if (accountBox.value.imported && tm.boxEval.autoAssistSlot !== undefined) {
+    const swapIdx = tm.boxEval.autoAssistSlot;
+    slots.value = slots.value.map((sl, idx) => ({
+      ...sl,
+      isSupport: idx === swapIdx,
+    }));
+    logsData.value.unshift({
+      time: '2026-12-16 11:34:02',
+      tag: '编队',
+      tone: 'brand',
+      text: `已按账号 Box 自动将「${tm.boxEval.autoAssistName ?? '缺失从者'}」设为助战位`,
+    });
+  }
+}
 
 // ============================================================================
 // Tab 2: 设备连接（1:1 对齐 internal/app/pages.go devicePage）
@@ -1116,6 +1362,12 @@ interface SampleLog {
 }
 
 const logsData = ref<SampleLog[]>([
+  {
+    time: '2026-12-16 11:30:18',
+    tag: '配置',
+    tone: 'live',
+    text: '导入成功（模拟器抓包）：286 名从者 / 412 种礼装（满破 138）/ 24 套御主礼装',
+  },
   {
     time: '2026-12-14 21:18:06',
     tag: '任务',
@@ -1519,6 +1771,14 @@ function checkUpdateDemo() {
                     </Transition>
                   </div>
                   <button
+                    v-if="accountBox.imported && accountBox.decks.length > 0"
+                    type="button"
+                    class="bb-mini-btn"
+                    @click="showGameDeckModal = true"
+                  >
+                    游戏编队
+                  </button>
+                  <button
                     type="button"
                     class="bb-mini-btn strong"
                     @click="showChaldeaModal = !showChaldeaModal"
@@ -1851,49 +2111,260 @@ function checkUpdateDemo() {
             </div>
           </div>
 
-          <!-- 内联 Chaldea 快速导入浮层 -->
+          <!-- 内联 Chaldea 编队库浮层（1:1 对齐 v0.8.0 chaldea_picker.go） -->
           <Transition name="bb-modal-tr">
             <div
               v-if="showChaldeaModal"
               class="bb-modal-backdrop"
               @click.self="showChaldeaModal = false"
             >
-              <div class="bb-modal-card">
-                <div class="bb-modal-head">
-                  <span class="bb-pane-label">Chaldea 编队库</span>
+              <div class="bb-modal-card bb-chaldea-modal">
+                <div class="bb-notify-head">
+                  <div class="bb-notify-title-col">
+                    <strong class="bb-notify-title">Chaldea 编队库</strong>
+                    <span class="bb-notify-subtitle">
+                      搜索活动编队或粘贴 chaldea.center 分享链接
+                    </span>
+                  </div>
                   <button type="button" class="bb-queue-del" @click="showChaldeaModal = false">
                     <X :size="14" />
                   </button>
                 </div>
-                <div class="bb-modal-search">
-                  <Search :size="13" />
-                  <input
-                    v-model="chaldeaSearch"
-                    type="text"
-                    placeholder="搜索编队或粘贴 chaldea.center 分享链接..."
-                  />
+
+                <div class="bb-chaldea-search-bar">
+                  <div class="bb-modal-search">
+                    <Search :size="13" />
+                    <input
+                      v-model="chaldeaSearch"
+                      type="text"
+                      placeholder="搜索编队名称、作者或队伍 #ID..."
+                    />
+                  </div>
                 </div>
-                <div class="bb-modal-list">
-                  <button
-                    v-for="p in filteredPresets"
-                    :key="p.id"
-                    type="button"
-                    class="bb-preset-item"
-                    @click="applyPresetTeam(p.id)"
+
+                <!-- 筛选条：左侧互斥排序分段器 + 竖分割线 + 右侧独立多选复选框 -->
+                <div class="bb-chaldea-filter-bar">
+                  <div class="bb-chaldea-filter-l">
+                    <div class="bb-seg-ctrl">
+                      <button
+                        type="button"
+                        class="bb-seg-btn"
+                        :class="{ active: chaldeaSort === 'upvotes' }"
+                        @click="chaldeaSort = 'upvotes'"
+                      >
+                        高赞优先
+                      </button>
+                      <button
+                        type="button"
+                        class="bb-seg-btn"
+                        :class="{ active: chaldeaSort === 'net' }"
+                        @click="chaldeaSort = 'net'"
+                      >
+                        净赞优先
+                      </button>
+                    </div>
+                    <span class="bb-chaldea-vsep" aria-hidden="true" />
+                    <label class="bb-check-item">
+                      <input v-model="chaldeaHideCrit" type="checkbox" class="bb-checkbox" />
+                      <span>隐藏暴击补刀</span>
+                    </label>
+                    <label class="bb-check-item">
+                      <input v-model="chaldeaNoSwap" type="checkbox" class="bb-checkbox" />
+                      <span>仅不换人</span>
+                    </label>
+                    <label v-if="accountBox.imported" class="bb-check-item">
+                      <input v-model="chaldeaCopyableOnly" type="checkbox" class="bb-checkbox" />
+                      <span>仅可抄作业</span>
+                      <span
+                        class="bb-info-tip-wrap"
+                        :title="`基于最近一次抓包数据（${accountBox.updatedAt}）比对，非实时同步；抽卡或练度更新后，请前往「设置 → 账号抓包导入」重新抓取。`"
+                      >
+                        <Info :size="12" class="bb-info-ico" />
+                      </span>
+                    </label>
+                  </div>
+                  <span class="bb-chaldea-count">
+                    {{ filteredChaldeaTeams.length }} / {{ CHALDEA_DEMO_TEAMS.length }}
+                  </span>
+                </div>
+
+                <div class="bb-chaldea-team-list">
+                  <div v-if="filteredChaldeaTeams.length === 0" class="bb-chaldea-empty">
+                    暂无符合当前筛选条件的编队
+                  </div>
+                  <div
+                    v-for="(tm, ti) in filteredChaldeaTeams"
+                    :key="tm.teamId"
+                    class="bb-chaldea-team-row"
+                    :class="{ 'has-top-sep': ti > 0 }"
                   >
-                    <div class="bb-preset-avas">
-                      <img
-                        v-for="sv in p.slots.slice(0, 4)"
-                        :key="sv.id"
-                        :src="asset(sv.avatar)"
-                        :alt="sv.name"
-                      />
+                    <div class="bb-chaldea-team-top">
+                      <div class="bb-chaldea-team-title">
+                        <strong>{{ tm.author }}</strong>
+                        <span class="bb-chaldea-team-id">#{{ tm.teamId }}</span>
+                        <span
+                          v-if="accountBox.imported"
+                          class="bb-pill-badge"
+                          :class="`tone-${tm.boxEval.badgeTone}`"
+                          :title="tm.boxEval.summary"
+                        >
+                          {{ tm.boxEval.badgeText }}
+                        </span>
+                        <span
+                          class="bb-pill-badge"
+                          :class="tm.directRunnable ? 'tone-live' : 'tone-gold'"
+                        >
+                          {{ tm.directRunnable ? '可运行' : '暴击' }}
+                        </span>
+                      </div>
+                      <span class="bb-chaldea-votes"
+                        >赞 {{ tm.upvotes }} · 净 {{ tm.netVotes }}</span
+                      >
                     </div>
-                    <div class="bb-preset-meta">
-                      <strong>{{ p.name }}</strong>
-                      <span>{{ p.server }} · {{ p.note }}</span>
+
+                    <div class="bb-chaldea-slots-row">
+                      <div
+                        v-for="(sl, si) in tm.slots"
+                        :key="si"
+                        class="bb-ch-mini-slot"
+                        :class="{
+                          'is-missing':
+                            accountBox.imported && tm.boxEval.missingSlots?.includes(si),
+                        }"
+                      >
+                        <template v-if="sl">
+                          <div class="bb-ch-mini-svt">
+                            <img :src="asset(sl.avatar)" :alt="sl.name" />
+                            <span
+                              v-if="accountBox.imported && tm.boxEval.missingSlots?.includes(si)"
+                              class="bb-ch-slot-dim"
+                            />
+                            <span v-if="sl.isAssist" class="bb-ch-tag is-assist">助</span>
+                            <span
+                              v-if="accountBox.imported && tm.boxEval.missingSlots?.includes(si)"
+                              class="bb-ch-tag is-miss"
+                            >
+                              缺
+                            </span>
+                            <span
+                              v-else-if="accountBox.imported && tm.boxEval.autoAssistSlot === si"
+                              class="bb-ch-tag is-borrow"
+                            >
+                              借
+                            </span>
+                            <span v-if="sl.tdLv" class="bb-ch-tag is-np">宝{{ sl.tdLv }}</span>
+                          </div>
+                          <div class="bb-ch-mini-ce">
+                            <template v-if="sl.ceIcon">
+                              <img :src="asset(sl.ceIcon)" :alt="sl.ceName || '礼装'" />
+                              <span>{{ sl.ceName }}</span>
+                            </template>
+                            <span v-else class="is-empty">无礼装</span>
+                          </div>
+                        </template>
+                        <span v-else class="bb-ch-slot-empty">空</span>
+                      </div>
+
+                      <div class="bb-ch-mc-box" :title="tm.mcName">
+                        <img :src="asset(tm.mcIcon)" :alt="tm.mcName" />
+                        <span>{{ tm.mcName }}</span>
+                      </div>
                     </div>
-                    <span class="bb-preset-apply">导入</span>
+
+                    <div class="bb-chaldea-team-foot">
+                      <span class="bb-chaldea-meta">
+                        {{ tm.turnCount }}T · {{ tm.skillCount }} 技能 · {{ tm.npCount }} 宝具
+                        <template v-if="accountBox.imported && tm.boxEval.summary">
+                          · {{ tm.boxEval.summary }}
+                        </template>
+                      </span>
+                      <button
+                        type="button"
+                        class="bb-mini-btn primary"
+                        @click="applyChaldeaTeamDemo(tm)"
+                      >
+                        应用
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Transition>
+
+          <!-- 游戏内编队一键导入弹窗（1:1 对齐 v0.8.0 game_deck.go） -->
+          <Transition name="bb-modal-tr">
+            <div
+              v-if="showGameDeckModal"
+              class="bb-modal-backdrop"
+              @click.self="showGameDeckModal = false"
+            >
+              <div class="bb-modal-card bb-deck-modal">
+                <div class="bb-notify-head">
+                  <div class="bb-notify-title-col">
+                    <strong class="bb-notify-title">游戏内编队</strong>
+                    <span class="bb-notify-subtitle">
+                      同步于 {{ accountBox.updatedAt }} · 编队变更后请重新抓包
+                    </span>
+                  </div>
+                  <span class="bb-pill-badge tone-brand">{{ accountBox.decks.length }} 队</span>
+                </div>
+
+                <div class="bb-deck-list">
+                  <div
+                    v-for="(dk, di) in accountBox.decks"
+                    :key="dk.deckNo"
+                    class="bb-deck-row"
+                    :class="{ 'has-top-sep': di > 0 }"
+                  >
+                    <div class="bb-deck-row-top">
+                      <div class="bb-deck-row-title">
+                        <span class="bb-pill-badge">#{{ dk.deckNo }}</span>
+                        <strong>{{ dk.name }}</strong>
+                      </div>
+                      <button
+                        type="button"
+                        class="bb-mini-btn primary"
+                        @click="applyGameDeckDemo(dk)"
+                      >
+                        导入
+                      </button>
+                    </div>
+
+                    <div class="bb-deck-slots-row">
+                      <div v-for="(sl, si) in dk.slots" :key="si" class="bb-deck-mini-slot">
+                        <template v-if="dk.assistSlot === si">
+                          <span class="bb-pill-badge tone-brand">助战位</span>
+                        </template>
+                        <template v-else-if="sl">
+                          <div class="bb-deck-mini-svt" :title="sl.name">
+                            <img :src="asset(sl.avatar)" :alt="sl.name" />
+                          </div>
+                          <div
+                            class="bb-deck-mini-ce"
+                            :title="sl.ceName ? `礼装：${sl.ceName}` : ''"
+                          >
+                            <template v-if="sl.ceIcon">
+                              <img :src="asset(sl.ceIcon)" :alt="sl.ceName || '礼装'" />
+                              <span>{{ sl.ceName }}</span>
+                            </template>
+                            <span v-else class="is-empty">无礼装</span>
+                          </div>
+                        </template>
+                        <span v-else class="bb-deck-empty-txt">空</span>
+                      </div>
+
+                      <div class="bb-deck-mc-box" :title="dk.mcName">
+                        <img :src="asset(dk.mcIcon)" :alt="dk.mcName" />
+                        <span>{{ dk.mcShortName }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bb-notify-foot is-end">
+                  <button type="button" class="bb-mini-btn" @click="showGameDeckModal = false">
+                    关闭
                   </button>
                 </div>
               </div>
@@ -3136,10 +3607,43 @@ function checkUpdateDemo() {
                   </button>
                 </div>
               </div>
+              <button
+                type="button"
+                class="bb-field-row bb-field-clickable"
+                @click="openCaptureModal"
+              >
+                <span class="bb-field-label with-ico">
+                  <span>账号抓包导入</span>
+                  <span
+                    class="bb-info-tip-wrap"
+                    title="通过模拟器一键安装系统证书或离线导入抓包文件，解析已拥有从者、概念礼装与果实库存；仅只读解析，绝不篡改游戏通信或保存登录凭据。"
+                  >
+                    <Info :size="13" class="bb-info-ico" />
+                  </span>
+                </span>
+                <span class="bb-notify-summary">
+                  <span v-if="accountCaptureSummary.active" class="bb-notify-dot on" />
+                  <span :class="{ 'is-muted': !accountCaptureSummary.active }">
+                    {{ accountCaptureSummary.text }}
+                  </span>
+                  <span class="bb-notify-arrow">›</span>
+                </span>
+              </button>
             </div>
 
             <div class="bb-about-sec">
-              <div class="bb-sec-heading"><span>关于 BB</span></div>
+              <div class="bb-sec-heading">
+                <span>关于 BB</span>
+                <a
+                  :href="GITHUB_RELEASES_URL"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="bb-ext-link"
+                >
+                  <span>官网</span>
+                  <ArrowUpRight :size="12" />
+                </a>
+              </div>
               <div class="bb-about-body">
                 <img :src="spellWatermark" alt="" aria-hidden="true" class="bb-about-watermark" />
                 <div class="bb-about-rows">
@@ -3155,18 +3659,6 @@ function checkUpdateDemo() {
                       <input v-model="autoCheckUpdates" type="checkbox" class="sr-only" />
                       <span class="bb-switch sm" :class="{ on: autoCheckUpdates }" />
                     </label>
-                  </div>
-                  <div class="bb-field-row">
-                    <span class="bb-field-label">官网</span>
-                    <a
-                      :href="GITHUB_RELEASES_URL"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="bb-ext-link"
-                    >
-                      <span>bb.qiyuor2.me</span>
-                      <ArrowUpRight :size="12" />
-                    </a>
                   </div>
                   <div v-if="updateCheckMsg" class="bb-update-msg">
                     <span class="bb-pill-badge tone-live">已是最新</span>
@@ -3306,6 +3798,141 @@ function checkUpdateDemo() {
                     发送测试通知
                   </button>
                   <button type="button" class="bb-notify-done-btn" @click="showNotifyModal = false">
+                    完成
+                  </button>
+                </div>
+              </div>
+            </div>
+          </Transition>
+
+          <!-- 账号抓包导入居中弹窗（1:1 对齐 v0.8.0 internal/app/capture.go） -->
+          <Transition name="bb-modal-tr">
+            <div
+              v-if="showCaptureModal"
+              class="bb-modal-backdrop"
+              @click.self="showCaptureModal = false"
+            >
+              <div class="bb-modal-card bb-capture-modal">
+                <div class="bb-notify-head">
+                  <div class="bb-notify-title-col">
+                    <strong class="bb-notify-title">账号抓包导入</strong>
+                    <span class="bb-notify-subtitle">
+                      导入从者、礼装与果实数据，不保存账号密码
+                    </span>
+                  </div>
+                  <span v-if="capturePhase === 'listening'" class="bb-pill-badge tone-live">
+                    监听中
+                  </span>
+                  <span v-else-if="accountBox.imported" class="bb-pill-badge tone-brand">
+                    已导入
+                  </span>
+                </div>
+
+                <div class="bb-notify-form">
+                  <!-- 已导入数据摘要卡片 -->
+                  <div v-if="accountBox.imported" class="bb-cap-summary-card">
+                    <div class="bb-cap-summary-top">
+                      <strong>
+                        Lv.{{ accountBox.masterLv }} · {{ accountBox.servantsCount }} 从者 ·
+                        {{ accountBox.cesCount }} 礼装（满破 {{ accountBox.mlbCeCount }}）
+                      </strong>
+                      <div class="bb-cap-summary-btns">
+                        <button
+                          v-if="captureCanExport"
+                          type="button"
+                          class="bb-mini-btn"
+                          @click="exportCaptureJsonDemo"
+                        >
+                          导出 JSON
+                        </button>
+                        <button type="button" class="bb-mini-btn" @click="clearAccountBoxDemo">
+                          清空
+                        </button>
+                      </div>
+                    </div>
+                    <div class="bb-cap-apples">
+                      金 {{ accountBox.apples.golden }} · 银 {{ accountBox.apples.silver }} · 蓝
+                      {{ accountBox.apples.blue }} · 铜 {{ accountBox.apples.bronze }} · 树苗
+                      {{ accountBox.apples.sapling }}
+                    </div>
+                  </div>
+
+                  <!-- ADB 目标设备行 -->
+                  <div class="bb-cap-row">
+                    <div class="bb-cap-adb-info">
+                      <span class="bb-cap-adb-label">模拟器 ADB</span>
+                      <span class="bb-cap-adb-val">{{ adbSerial.trim() || '未检测' }}</span>
+                    </div>
+                    <button type="button" class="bb-mini-btn" @click="detectCaptureDeviceDemo">
+                      检测设备
+                    </button>
+                  </div>
+
+                  <!-- 步骤 1：安装抓包证书 -->
+                  <div class="bb-cap-row">
+                    <div class="bb-cap-step-col">
+                      <strong>① 安装抓包证书</strong>
+                      <span>模拟器需开启 Root 权限</span>
+                    </div>
+                    <div class="bb-cap-step-ctrl">
+                      <span
+                        class="bb-pill-badge"
+                        :class="captureCertState === 'installed' ? 'tone-live' : 'tone-gold'"
+                      >
+                        {{ captureCertState === 'installed' ? '已安装' : '未安装' }}
+                      </span>
+                      <button type="button" class="bb-mini-btn" @click="installCaptureCertDemo">
+                        安装证书
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- 步骤 2：模拟器抓包 -->
+                  <div class="bb-cap-row">
+                    <div class="bb-cap-step-col">
+                      <strong>② 模拟器抓包</strong>
+                      <span>点击后重进 FGO 至主界面即可</span>
+                    </div>
+                    <button
+                      v-if="capturePhase === 'listening'"
+                      type="button"
+                      class="bb-mini-btn danger"
+                      @click="stopAccountCaptureDemo"
+                    >
+                      停止抓包
+                    </button>
+                    <button
+                      v-else
+                      type="button"
+                      class="bb-mini-btn primary"
+                      @click="startAccountCaptureDemo"
+                    >
+                      开始抓包
+                    </button>
+                  </div>
+
+                  <!-- 实时状态反馈条 -->
+                  <div
+                    v-if="captureMessage"
+                    class="bb-cap-banner"
+                    :class="`tone-${captureBannerMeta.tone}`"
+                  >
+                    <span class="bb-pill-badge" :class="`tone-${captureBannerMeta.tone}`">
+                      {{ captureBannerMeta.badge }}
+                    </span>
+                    <span>{{ captureMessage }}</span>
+                  </div>
+                </div>
+
+                <div class="bb-notify-foot">
+                  <button type="button" class="bb-mini-btn" @click="importCaptureFileDemo">
+                    从文件导入
+                  </button>
+                  <button
+                    type="button"
+                    class="bb-notify-done-btn"
+                    @click="showCaptureModal = false"
+                  >
                     完成
                   </button>
                 </div>

@@ -203,12 +203,12 @@ export const CAPABILITIES: CapabilityItem[] = [
   {
     index: '01',
     icon: 'folder',
-    title: '编队导入与方案管理',
+    title: '账号抓包与编队导入',
     lead: '',
     bullets: [
-      '内置 Chaldea 编队库，支持活动浏览与链接编码导入',
-      '本地多方案管理，支持导入 BBchannel 配置并转回合轴',
-      '常规与冠位助战筛选，自动换队并在进本前核验 6 槽位',
+      '一键抓包导入账号 Box，同步从者、礼装与游戏内编队',
+      '内置 Chaldea 编队库，支持可抄作业筛选与自动借位',
+      '多方案管理兼容 BBchannel，自动换队并核验 6 槽位',
     ],
   },
   {
