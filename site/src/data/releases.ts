@@ -16,10 +16,11 @@ export interface ReleaseEntry {
 
 export const REPO_SLUG = 'QiYuOr2/FBB-release';
 export const GITHUB_RELEASES_URL = `https://github.com/${REPO_SLUG}/releases`;
-export const LATEST_RELEASE_URL = `https://github.com/${REPO_SLUG}/releases/latest`;
-export const INSTALL_PS1_CMD = `irm https://github.com/${REPO_SLUG}/releases/latest/download/install.ps1 | iex`;
 
 export const FALLBACK_RELEASES: ReleaseEntry[] = releasesJson as ReleaseEntry[];
-export const LATEST_VERSION = FALLBACK_RELEASES[0]?.tag ?? 'v0.3.11';
-export const LATEST_INSTALLER_URL = FALLBACK_RELEASES[0]?.installerUrl ?? `${LATEST_RELEASE_URL}`;
+export const LATEST_VERSION = FALLBACK_RELEASES[0]?.tag ?? 'v1.0.0';
+export const LATEST_RELEASE_URL = `https://github.com/${REPO_SLUG}/releases/tag/${LATEST_VERSION}`;
+export const INSTALL_PS1_URL = `https://github.com/${REPO_SLUG}/releases/download/${LATEST_VERSION}/install.ps1`;
+export const INSTALL_PS1_CMD = `irm ${INSTALL_PS1_URL} | iex`;
+export const LATEST_INSTALLER_URL = FALLBACK_RELEASES[0]?.installerUrl ?? LATEST_RELEASE_URL;
 export const RELEASES = FALLBACK_RELEASES;
