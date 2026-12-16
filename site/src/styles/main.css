@@ -228,12 +228,38 @@ code {
 }
 
 .hero-title {
-  margin: 0 0 14px;
+  margin: 0 0 8px;
   font-size: clamp(32px, 5vw, 46px);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.12;
   color: var(--text-primary);
+}
+
+.hero-subtitle {
+  margin: 0 0 16px;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.hero-subtitle-code {
+  font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.hero-subtitle-sep {
+  opacity: 0.6;
+}
+
+.hero-subtitle-full {
+  letter-spacing: 0.02em;
 }
 
 .hero-desc {
