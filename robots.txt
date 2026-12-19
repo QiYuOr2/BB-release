@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bb.qiyuor2.me/sitemap.xml
